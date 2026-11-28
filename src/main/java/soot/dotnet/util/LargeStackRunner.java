@@ -44,6 +44,7 @@ public final class LargeStackRunner {
   private static final Object LOCK = new Object();
   private static final BlockingQueue<Runnable> QUEUE = new LinkedBlockingQueue<>();
   private static volatile Thread worker;
+  private static final Runnable STOP = () -> { };
 
   private LargeStackRunner() {
   }
@@ -79,12 +80,29 @@ public final class LargeStackRunner {
       }
     }
   }
+  
+  /**
+   * Stops the large stack runner worker
+   */
+  public static void stopWorker() {
+    synchronized (LOCK) {
+      if (worker == null) {
+        return;
+      }
+      QUEUE.add(STOP);
+      worker = null;
+    }
+    
+  }
 
   /** Runs queued tasks until the thread is interrupted. */
   private static void runLoop() {
     while (true) {
       try {
         Runnable task = QUEUE.take();
+        if (task == STOP) {
+          break;
+        }
         task.run();
       } catch (InterruptedException e) {
         return;
