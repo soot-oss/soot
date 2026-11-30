@@ -164,9 +164,9 @@ namespace Soot.Dotnet.Decompiler.Helper
                     {
                         transform.Run(function, context);
                     }
-                    catch (Exception)
+                    catch (Exception e)
                     {
-                        // ignored
+                        Logger.Error("Could not run the " + transform + " transform", e);
                     }
                 }
 
@@ -182,9 +182,9 @@ namespace Soot.Dotnet.Decompiler.Helper
                 {
                     transform2.Run(function, context);
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
-                    // ignored
+                    Logger.Error("Could not run the array initializer transform", e);
                 }
                 return function;
             }

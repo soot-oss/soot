@@ -91,7 +91,8 @@ namespace Soot.Dotnet.Decompiler.Helper
         
         /// <summary>
         /// A Jimple Method can be: MyMethod[[0123456]]
-        /// The suffix is [[0123456]]. Parse this suffix to get the unique PE Token 0123456 of the given method
+        /// The suffix is [[0123456]]. Parse this suffix to get the unique PE Token 0123456 of the given method.
+        /// Note that the Jimple name at the end will not contain this suffix.
         /// </summary>
         /// <param name="methodSuffix"></param>
         /// <returns></returns>

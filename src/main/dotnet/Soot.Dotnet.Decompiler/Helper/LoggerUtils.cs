@@ -57,11 +57,6 @@ namespace Soot.Dotnet.Decompiler.Helper
             LogManager.Configuration = config;
             var logger = LogManager.GetCurrentClassLogger();
             logger.Info(".NET Decompiler: Initialized logger; running using runtime " + System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription);
-            var stopper = false;
-            while(stopper) {
-                System.Threading.Thread.Sleep(5000);
-                logger.Info("Step12");
-            }
         }
     }
 }
