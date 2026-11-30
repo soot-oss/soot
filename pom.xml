@@ -815,7 +815,7 @@
           Not active by default: it adds ~3 MB of static libstdc++ to the jar and pulls in the MinGW toolchain.
         -->
         <profile>
-            <id>cross-dotnet-wrapper-windows</id>
+            <id>dotnet-wrapper-windows</id>
             <properties>
                 <dotnet.windows.target>win-x64</dotnet.windows.target>
                 <dotnet.windows.compiler>x86_64-w64-mingw32-g++</dotnet.windows.compiler>

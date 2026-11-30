@@ -20,10 +20,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Visible>false</Visible>
     </Content>
-    <Content Include="inc.vs/*.*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <Visible>false</Visible>
-    </Content>
   </ItemGroup>
 
   <PropertyGroup>
@@ -50,8 +46,10 @@
     <NativeOutputFilePath>$(NativeBinDir)/$(NativeOutputPrefix)$(NativeOutputName)$(NativeOutputExtension)</NativeOutputFilePath>
 
     <JavaIncDir>$(JavaHome)/include</JavaIncDir>
-    <!-- A Linux JDK has no include/win32, so a cross build uses the vendored Windows jni_md.h. -->
-    <JavaPlatformIncDir Condition="'$(NativeTargetIsWindows)' == 'true'">$(NativeHostDirectory)win-includes-java11</JavaPlatformIncDir>
+    <!-- jni.h includes jni_md.h, and a JDK for another OS only ships its own platform variant, so the Windows
+         one is generated below. -->
+    <WinJniDir Condition="'$(NativeTargetIsWindows)' == 'true'">$(NativeObjDir)jni-win32/</WinJniDir>
+    <JavaPlatformIncDir Condition="'$(NativeTargetIsWindows)' == 'true'">$(WinJniDir)</JavaPlatformIncDir>
     <JavaPlatformIncDir Condition="'$(NativeTargetIsOsx)' == 'true'">$(JavaHome)/include/darwin</JavaPlatformIncDir>
     <JavaPlatformIncDir Condition="'$(JavaPlatformIncDir)' == ''">$(JavaHome)/include/linux</JavaPlatformIncDir>
 
@@ -118,6 +116,12 @@
 
     <MakeDir Directories="$(NativeBinDir)" />
     <MakeDir Directories="$(NativeObjDir)" />
+
+    <!-- Written on every build: it is a handful of lines and keeps the two compilers in sync. -->
+    <MakeDir Directories="$(WinJniDir)" Condition="'$(NativeTargetIsWindows)' == 'true'" />
+    <WriteLinesToFile File="$(WinJniDir)jni_md.h" Overwrite="true" Condition="'$(NativeTargetIsWindows)' == 'true'"
+                      Lines="/* Windows jni_md.h: platform part of the JNI API, generated during the build because a JDK
+ * installed for another OS only ships its own platform header (include/linux, include/darwin). */&#x0A;#ifndef _JAVASOFT_JNI_MD_H_&#x0A;#define _JAVASOFT_JNI_MD_H_&#x0A;&#x0A;#ifdef _MSC_VER&#x0A;#define JNIEXPORT __declspec(dllexport)&#x0A;#define JNIIMPORT __declspec(dllimport)&#x0A;#define JNICALL __stdcall&#x0A;typedef __int64 jlong%3B&#x0A;#else&#x0A;/* MinGW: __declspec/__stdcall are supported, __int64 is not. */&#x0A;#define JNIEXPORT __declspec(dllexport)&#x0A;#define JNIIMPORT __declspec(dllimport)&#x0A;#define JNICALL __stdcall&#x0A;typedef long long jlong%3B&#x0A;#endif&#x0A;&#x0A;typedef long jint%3B&#x0A;typedef signed char jbyte%3B&#x0A;&#x0A;#endif /* _JAVASOFT_JNI_MD_H_ */" />
   </Target>
 
   <Target Name="BuildNativeProjectGcc" AfterTargets="Build" DependsOnTargets="PrepareForNativeBuild"

@@ -32,8 +32,10 @@ dotnet build Soot.Dotnet.NativeHost.csproj -c Release -p:NativeBinDir=<wrapper-d
     -p:NativeTarget=win-x64 -p:NativeCompiler=x86_64-w64-mingw32-g++
 ```
 
-The Windows arm compiles against the vendored `win-includes-java11/jni_md.h` (a Linux JDK has no `include/win32`) and
-against `nethost` from the restored `Microsoft.NETCore.App.Host.win-x64` package, which `dotnet build` fetches on demand.
+A JDK installed for Linux has no `include/win32`, and `jni.h` includes `jni_md.h`, so the Windows platform header is
+generated into the intermediate directory during the build (a dozen lines of typedefs/macros, no third-party file
+needed). `nethost` comes from the restored `Microsoft.NETCore.App.Host.win-x64` package, which `dotnet build` fetches on
+demand.
 `libgcc`/`libstdc++` are linked statically, so the output only needs `nethost.dll` beside it.
 
 With Maven, activate the `dotnet-wrapper-windows` profile instead — it sets those two properties and stages the result
@@ -44,6 +46,7 @@ apt-get install mingw-w64   # if not installed yet (debian/ubuntu-based distros)
 mvn -Pdotnet-wrapper-windows package
 ```
 
-The `CMakeLists.txt` is kept for CLion/CMake users. It requires `JAVA_HOME` and `DOTNET_RUNTIME_PACK` (the `native`
-folder of the `Microsoft.NETCore.App.Host.*` targeting pack) and writes to `bin/Debug`. For a MinGW cross build configure
-`build-win` with `win.toolchain.cmake`.
+`Soot.Dotnet.NativeHost.csproj` is the single build definition (it works from `dotnet build`, Visual Studio, CLion and
+Maven alike); there is no separate CMake project. `JAVA_HOME` and, for cross builds, `NativeTarget`/`NativeCompiler`
+select platform and toolchain — a Windows target generates the Windows `jni_md.h` and restores the win-x64 hosting pack
+for `nethost` itself.
