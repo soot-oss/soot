@@ -17,10 +17,9 @@
 #include "inc/cli_byte_array.h"
 #include "inc/cli_string.h"
 
-// Provided by the AppHost NuGet package and installed as an SDK pack
+// All three come from the Microsoft.NETCore.App.Host.<rid> targeting pack (see NetHostDir in the project file).
 #include <coreclr_delegates.h>
 #include <hostfxr.h>
-
 #include <nethost.h>
 
 #ifdef WINDOWS

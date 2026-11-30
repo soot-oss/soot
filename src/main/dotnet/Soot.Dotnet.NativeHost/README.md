@@ -8,6 +8,9 @@ The idea is based on:
 - https://docs.microsoft.com/en-us/dotnet/core/tutorials/netcore-hosting
 - https://github.com/dotnet/samples/tree/main/core/hosting
 
+The hosting API headers (`coreclr_delegates.h`, `hostfxr.h`) and `nethost.h` are taken from the
+`Microsoft.NETCore.App.Host.<rid>` targeting pack, so the project ships no third-party headers of its own.
+
 ## Build
 
 The Maven build (see [../README.md](../README.md)) invokes:

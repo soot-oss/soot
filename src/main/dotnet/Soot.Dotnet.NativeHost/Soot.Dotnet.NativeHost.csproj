@@ -108,6 +108,7 @@
     <Error Condition="'$(JavaHome)' == ''" Text="JAVA_HOME (or the JavaHome MSBuild property) must point to a JDK so that the JNI headers can be found." />
     <Error Condition="!Exists('$(JavaIncDir)/jni.h')" Text="JNI headers not found in '$(JavaIncDir)'. Set JAVA_HOME to a JDK." />
     <Error Condition="!Exists('$(NetHostDir)/$(NetHostName)')" Text="nethost not found in '$(NetHostDir)'. Install a matching .NET SDK, or run 'dotnet restore -r $(NativeTarget)' first." />
+    <Error Condition="!Exists('$(NetHostDir)/hostfxr.h') OR !Exists('$(NetHostDir)/coreclr_delegates.h')" Text="The hosting API headers are missing in '$(NetHostDir)'. They ship with the Microsoft.NETCore.App.Host targeting pack." />
     <Error Condition="!$([MSBuild]::IsOsPlatform('Windows')) AND '$(NativeCompiler)' == ''"
            Text="No C++ compiler found. Install one (Debian/Ubuntu: 'apt-get install g++', Alpine: 'apk add g++'), for a Windows target 'apt-get install mingw-w64', or pass -p:NativeCompiler=/path/to/compiler." />
     <!-- A bare name (no slash) is resolved through PATH by the Exec, so only check paths. -->
