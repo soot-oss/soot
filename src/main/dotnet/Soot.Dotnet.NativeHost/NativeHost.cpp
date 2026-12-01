@@ -491,54 +491,12 @@ NativeHost::get_dotnet_load_assembly(const char_t* config_path) {
         return nullptr;
     }
 
-    /*  // TODO change C++ stack from initialize_for_runtime_config to
-       initialize_for_dotnet_command_line,
-        //    to load "self-contained" managed DLL instead of
-       "framework-dependent"
-        //    this leads to portable mode of this native host, where we may not
-       need to install dotnet on the target system
-        //    .NET Core 2 had TPA List in CoreCLR, but .NET 3 with
-       additionalProbingPaths does not work
-        // Currently not working
-        // Example project:
-       https://github.com/V3rzeT/EasyCrossH2/tree/master/Bridge
-        // Doc:
-       https://github.com/dotnet/core-setup/blob/master/Documentation/design-docs/native-hosting.md
-        // Some issues: https://github.com/dotnet/runtime/issues/35465 ,
-       https://github.com/dotnet/runtime/issues/35329
+    // The framework-dependent mode used here needs a .NET runtime on the target
+    // system. A self-contained host could instead read argv from
+    // hostfxr_initialize_for_dotnet_command_line, but that needs the additional
+    // probing paths and does not work reliably (dotnet/runtime#35465, #35329;
+    // see also Documentation/design-docs/native-hosting.md in dotnet/core-setup).
 
-        // insert in bool NativeHost::load_hostfxr():
-        run_app_fptr = (hostfxr_run_app_fn)get_export(lib, "hostfxr_run_app");
-        // same with hostfxr_initialize_for_dotnet_command_line_fn init_fptr_new;
-       hostfxr_get_runtime_properties_fn hostfxr_get_runtime_properties
-       (NativeHost.h)
-
-        // change above to this
-        // const char_t *argv[2] = {
-       "/Users/thomasschmeiduch/RiderProjects/Soot.Dotnet/Soot.Dotnet.Decompiler/bin/Debug/netcoreapp3.1/publish/Soot.Dotnet.Decompiler.dll",
-       "" }; const char_t *argv[2] =
-       {"/Users/thomasschmeiduch/RiderProjects/ConsoleApp2/ConsoleApp2/bin/Debug/netcoreapp3.1/publish/ConsoleApp2.dll"
-       }; hostfxr_initialize_parameters params {
-            sizeof(hostfxr_initialize_parameters),
-            "/Users/thomasschmeiduch/RiderProjects/Soot.Dotnet/Soot.Dotnet.NativeHost/bin/Debug/",
-            "/Users/thomasschmeiduch/RiderProjects/ConsoleApp2/ConsoleApp2/bin/Debug/netcoreapp3.1/publish/"
-        };
-        int rc = init_fptr(1, argv, &params, &cxt);
-
-        // Log properties
-        size_t prop_count = 64;
-        const char_t *prop_keys[64];
-        const char_t *prop_values[64];
-        rc = hostfxr_get_runtime_properties(cxt, &prop_count, prop_keys,
-       prop_values); if (0 != rc) { std::cerr << "hostfxr did not set up
-       properties" << std::hex
-                      << std::showbase << rc << std::endl;
-            close_fptr(cxt);
-        }
-
-        rc = run_app_fptr(cxt);
-        std::cout << "Run the app: " << rc << std::endl;
-    */
 
     // Get the load assembly function pointer
     rc = get_delegate_fptr(cxt, hdt_load_assembly_and_get_function_pointer,

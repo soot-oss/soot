@@ -29,15 +29,21 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * Runs stack-intensive work on a thread with a large stack. Parsing deeply nested CIL protobuf messages recurses once
- * per nesting level, which can exhaust the stack of the thread that drives the frontend.
+ * Runs stack-intensive work on a thread with a large stack.
+ *
+ * <p>
+ * Deeply nested CIL makes the protobuf parser and the Jimple conversion recurse once per nesting level. Both are
+ * recursive by design (protobuf generates a recursive {@code mergeFrom} per message class and the instruction tree is
+ * built depth-first), so there is no iterative variant to switch to. The stack size of the thread that drives the
+ * frontend is a JVM start-up option and cannot be influenced from here, hence the dedicated thread. It is created on
+ * first use, so an ordinary run does not pay for it.
  */
 public final class LargeStackRunner {
 
   /**
    * Stack size for the worker thread. A stack is only reserved, pages are committed when used, so this costs address
    * space rather than memory. The value covers roughly 8 000 nesting levels at the observed cost of ~4 KiB per level,
-   * which is far beyond the ~2 000 levels the C# compiler accepts for a single expression.
+   * far beyond the ~2 000 levels the C# compiler accepts for a single expression; the overflow test uses 2 000.
    */
   private static final long STACK_SIZE = 32L * 1024 * 1024;
 

@@ -20,8 +20,12 @@
  * #L%
  */
 
+using System;
+using Google.Protobuf;
 using ICSharpCode.Decompiler.CSharp;
 using Soot.Dotnet.Decompiler.Helper;
+using Soot.Dotnet.Decompiler.Models.Cli;
+using Soot.Dotnet.Decompiler.Models.Protobuf;
 
 namespace Soot.Dotnet.Decompiler.Parser
 {
@@ -37,6 +41,19 @@ namespace Soot.Dotnet.Decompiler.Parser
         private bool DebugMode { get; }
         private CSharpDecompiler Decompiler { get; }
         private MethodBodyDisassembler Disassembler { get; }
+
+        /// <summary>
+        ///     Error response for a body that could not be produced. The exception cannot travel through the reverse
+        ///     P/Invoke, so the reason is put into the protobuf message and reported by the caller. The exception
+        ///     messages of this package already name the member.
+        /// </summary>
+        private static CliByteArray ErrorBody(Exception exception)
+        {
+            var message = new IlFunctionMsg { Error = exception.GetType().Name + ": " + exception.Message };
+            var result = new CliByteArray();
+            result.SetArray(message.ToByteArray());
+            return result;
+        }
 
         public AssemblyParser(string assemblyFileAbsolutePath, bool debugMode = false)
         {

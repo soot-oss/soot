@@ -811,6 +811,26 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
      */
     com.google.protobuf.ByteString
         getAllReferencedModuleTypesBytes(int index);
+
+    /**
+     * <pre>
+     * Set when the assembly could not be read; the lists are empty then.
+     * </pre>
+     *
+     * <code>string error = 3;</code>
+     * @return The error.
+     */
+    java.lang.String getError();
+    /**
+     * <pre>
+     * Set when the assembly could not be read; the lists are empty then.
+     * </pre>
+     *
+     * <code>string error = 3;</code>
+     * @return The bytes for error.
+     */
+    com.google.protobuf.ByteString
+        getErrorBytes();
   }
   /**
    * <pre>
@@ -841,6 +861,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       listOfTypes_ = java.util.Collections.emptyList();
       allReferencedModuleTypes_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      error_ = "";
     }
 
     public static final com.google.protobuf.Descriptors.Descriptor
@@ -939,6 +960,53 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       return allReferencedModuleTypes_.getByteString(index);
     }
 
+    public static final int ERROR_FIELD_NUMBER = 3;
+    @SuppressWarnings("serial")
+    private volatile java.lang.Object error_ = "";
+    /**
+     * <pre>
+     * Set when the assembly could not be read; the lists are empty then.
+     * </pre>
+     *
+     * <code>string error = 3;</code>
+     * @return The error.
+     */
+    @java.lang.Override
+    public java.lang.String getError() {
+      java.lang.Object ref = error_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        error_ = s;
+        return s;
+      }
+    }
+    /**
+     * <pre>
+     * Set when the assembly could not be read; the lists are empty then.
+     * </pre>
+     *
+     * <code>string error = 3;</code>
+     * @return The bytes for error.
+     */
+    @java.lang.Override
+    public com.google.protobuf.ByteString
+        getErrorBytes() {
+      java.lang.Object ref = error_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        error_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
     private byte memoizedIsInitialized = -1;
     @java.lang.Override
     public final boolean isInitialized() {
@@ -958,6 +1026,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       }
       for (int i = 0; i < allReferencedModuleTypes_.size(); i++) {
         com.google.protobuf.GeneratedMessage.writeString(output, 2, allReferencedModuleTypes_.getRaw(i));
+      }
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(error_)) {
+        com.google.protobuf.GeneratedMessage.writeString(output, 3, error_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -979,6 +1050,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         }
         size += dataSize;
         size += 1 * getAllReferencedModuleTypesList().size();
+      }
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(error_)) {
+        size += com.google.protobuf.GeneratedMessage.computeStringSize(3, error_);
       }
       return size;
     }
@@ -1008,6 +1082,8 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           .equals(other.getListOfTypesList())) return false;
       if (!getAllReferencedModuleTypesList()
           .equals(other.getAllReferencedModuleTypesList())) return false;
+      if (!getError()
+          .equals(other.getError())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -1027,6 +1103,8 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         hash = (37 * hash) + ALL_REFERENCED_MODULE_TYPES_FIELD_NUMBER;
         hash = (53 * hash) + getAllReferencedModuleTypesList().hashCode();
       }
+      hash = (37 * hash) + ERROR_FIELD_NUMBER;
+      hash = (53 * hash) + getError().hashCode();
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
       return hash;
@@ -1171,6 +1249,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         bitField0_ = (bitField0_ & ~0x00000001);
         allReferencedModuleTypes_ =
             com.google.protobuf.LazyStringArrayList.emptyList();
+        error_ = "";
         return this;
       }
 
@@ -1220,6 +1299,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         if (((from_bitField0_ & 0x00000002) != 0)) {
           allReferencedModuleTypes_.makeImmutable();
           result.allReferencedModuleTypes_ = allReferencedModuleTypes_;
+        }
+        if (((from_bitField0_ & 0x00000004) != 0)) {
+          result.error_ = error_;
         }
       }
 
@@ -1271,6 +1353,11 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           }
           onChanged();
         }
+        if (!other.getError().isEmpty()) {
+          error_ = other.error_;
+          bitField0_ |= 0x00000004;
+          onChanged();
+        }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
         return this;
@@ -1313,6 +1400,11 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
                 allReferencedModuleTypes_.add(input.readStringRequireUtf8());
                 break;
               } // case 18
+              case 26: {
+                error_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000004;
+                break;
+              } // case 26
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -1675,6 +1767,98 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         return this;
       }
 
+      private java.lang.Object error_ = "";
+      /**
+       * <pre>
+       * Set when the assembly could not be read; the lists are empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @return The error.
+       */
+      public java.lang.String getError() {
+        java.lang.Object ref = error_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          error_ = s;
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <pre>
+       * Set when the assembly could not be read; the lists are empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @return The bytes for error.
+       */
+      public com.google.protobuf.ByteString
+          getErrorBytes() {
+        java.lang.Object ref = error_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          error_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <pre>
+       * Set when the assembly could not be read; the lists are empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @param value The error to set.
+       * @return This builder for chaining.
+       */
+      public Builder setError(
+          java.lang.String value) {
+        java.util.Objects.requireNonNull(value);
+        error_ = value;
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * Set when the assembly could not be read; the lists are empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearError() {
+        error_ = getDefaultInstance().getError();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * Set when the assembly could not be read; the lists are empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @param value The bytes for error to set.
+       * @return This builder for chaining.
+       */
+      public Builder setErrorBytes(
+          com.google.protobuf.ByteString value) {
+        java.util.Objects.requireNonNull(value);
+        checkByteStringIsUtf8(value);
+        error_ = value;
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+
       // @@protoc_insertion_point(builder_scope:AssemblyAllTypes)
     }
 
@@ -1729,6 +1913,26 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
   public interface TypeDefinitionOrBuilder extends
       // @@protoc_insertion_point(interface_extends:TypeDefinition)
       com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <pre>
+     * Set when the type definition could not be produced; the definition is empty then.
+     * </pre>
+     *
+     * <code>string error = 100;</code>
+     * @return The error.
+     */
+    java.lang.String getError();
+    /**
+     * <pre>
+     * Set when the type definition could not be produced; the definition is empty then.
+     * </pre>
+     *
+     * <code>string error = 100;</code>
+     * @return The bytes for error.
+     */
+    com.google.protobuf.ByteString
+        getErrorBytes();
 
     /**
      * <code>.Accessibility accessibility = 1;</code>
@@ -2042,6 +2246,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       super(builder);
     }
     private TypeDefinition() {
+      error_ = "";
       accessibility_ = 0;
       fullname_ = "";
       namespace_ = "";
@@ -2073,6 +2278,53 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       return soot.dotnet.proto.ProtoAssemblyAllTypes.internal_static_TypeDefinition_fieldAccessorTable
           .ensureFieldAccessorsInitialized(
               soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition.class, soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition.Builder.class);
+    }
+
+    public static final int ERROR_FIELD_NUMBER = 100;
+    @SuppressWarnings("serial")
+    private volatile java.lang.Object error_ = "";
+    /**
+     * <pre>
+     * Set when the type definition could not be produced; the definition is empty then.
+     * </pre>
+     *
+     * <code>string error = 100;</code>
+     * @return The error.
+     */
+    @java.lang.Override
+    public java.lang.String getError() {
+      java.lang.Object ref = error_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        error_ = s;
+        return s;
+      }
+    }
+    /**
+     * <pre>
+     * Set when the type definition could not be produced; the definition is empty then.
+     * </pre>
+     *
+     * <code>string error = 100;</code>
+     * @return The bytes for error.
+     */
+    @java.lang.Override
+    public com.google.protobuf.ByteString
+        getErrorBytes() {
+      java.lang.Object ref = error_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        error_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
     }
 
     public static final int ACCESSIBILITY_FIELD_NUMBER = 1;
@@ -2697,6 +2949,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       if (peToken_ != 0) {
         output.writeInt32(19, peToken_);
       }
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(error_)) {
+        com.google.protobuf.GeneratedMessage.writeString(output, 100, error_);
+      }
       getUnknownFields().writeTo(output);
     }
     private int computeSerializedSize_0() {
@@ -2814,6 +3069,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         size += com.google.protobuf.CodedOutputStream
           .computeInt32Size(19, peToken_);
       }
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(error_)) {
+        size += com.google.protobuf.GeneratedMessage.computeStringSize(100, error_);
+      }
       return size;
     }
     @java.lang.Override
@@ -2838,6 +3096,8 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       }
       soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition other = (soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition) obj;
 
+      if (!getError()
+          .equals(other.getError())) return false;
       if (accessibility_ != other.accessibility_) return false;
       if (!getFullname()
           .equals(other.getFullname())) return false;
@@ -2885,6 +3145,8 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
+      hash = (37 * hash) + ERROR_FIELD_NUMBER;
+      hash = (53 * hash) + getError().hashCode();
       hash = (37 * hash) + ACCESSIBILITY_FIELD_NUMBER;
       hash = (53 * hash) + accessibility_;
       hash = (37 * hash) + FULLNAME_FIELD_NUMBER;
@@ -3074,6 +3336,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
+        error_ = "";
         accessibility_ = 0;
         fullname_ = "";
         namespace_ = "";
@@ -3088,7 +3351,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           directBaseTypes_ = null;
           directBaseTypesBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000100);
+        bitField0_ = (bitField0_ & ~0x00000200);
         typeKind_ = 0;
         if (methodsBuilder_ == null) {
           methods_ = java.util.Collections.emptyList();
@@ -3096,42 +3359,42 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           methods_ = null;
           methodsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000400);
+        bitField0_ = (bitField0_ & ~0x00000800);
         if (fieldsBuilder_ == null) {
           fields_ = java.util.Collections.emptyList();
         } else {
           fields_ = null;
           fieldsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000800);
+        bitField0_ = (bitField0_ & ~0x00001000);
         if (propertiesBuilder_ == null) {
           properties_ = java.util.Collections.emptyList();
         } else {
           properties_ = null;
           propertiesBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00001000);
+        bitField0_ = (bitField0_ & ~0x00002000);
         if (nestedTypesBuilder_ == null) {
           nestedTypes_ = java.util.Collections.emptyList();
         } else {
           nestedTypes_ = null;
           nestedTypesBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00002000);
+        bitField0_ = (bitField0_ & ~0x00004000);
         if (attributesBuilder_ == null) {
           attributes_ = java.util.Collections.emptyList();
         } else {
           attributes_ = null;
           attributesBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00004000);
+        bitField0_ = (bitField0_ & ~0x00008000);
         if (genericTypeArgumentsBuilder_ == null) {
           genericTypeArguments_ = java.util.Collections.emptyList();
         } else {
           genericTypeArguments_ = null;
           genericTypeArgumentsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00008000);
+        bitField0_ = (bitField0_ & ~0x00010000);
         arrayDimensions_ = 0;
         if (eventsBuilder_ == null) {
           events_ = java.util.Collections.emptyList();
@@ -3139,7 +3402,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           events_ = null;
           eventsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00020000);
+        bitField0_ = (bitField0_ & ~0x00040000);
         peToken_ = 0;
         return this;
       }
@@ -3175,72 +3438,72 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
 
       private void buildPartialRepeatedFields(soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition result) {
         if (directBaseTypesBuilder_ == null) {
-          if (((bitField0_ & 0x00000100) != 0)) {
+          if (((bitField0_ & 0x00000200) != 0)) {
             directBaseTypes_ = java.util.Collections.unmodifiableList(directBaseTypes_);
-            bitField0_ = (bitField0_ & ~0x00000100);
+            bitField0_ = (bitField0_ & ~0x00000200);
           }
           result.directBaseTypes_ = directBaseTypes_;
         } else {
           result.directBaseTypes_ = directBaseTypesBuilder_.build();
         }
         if (methodsBuilder_ == null) {
-          if (((bitField0_ & 0x00000400) != 0)) {
+          if (((bitField0_ & 0x00000800) != 0)) {
             methods_ = java.util.Collections.unmodifiableList(methods_);
-            bitField0_ = (bitField0_ & ~0x00000400);
+            bitField0_ = (bitField0_ & ~0x00000800);
           }
           result.methods_ = methods_;
         } else {
           result.methods_ = methodsBuilder_.build();
         }
         if (fieldsBuilder_ == null) {
-          if (((bitField0_ & 0x00000800) != 0)) {
+          if (((bitField0_ & 0x00001000) != 0)) {
             fields_ = java.util.Collections.unmodifiableList(fields_);
-            bitField0_ = (bitField0_ & ~0x00000800);
+            bitField0_ = (bitField0_ & ~0x00001000);
           }
           result.fields_ = fields_;
         } else {
           result.fields_ = fieldsBuilder_.build();
         }
         if (propertiesBuilder_ == null) {
-          if (((bitField0_ & 0x00001000) != 0)) {
+          if (((bitField0_ & 0x00002000) != 0)) {
             properties_ = java.util.Collections.unmodifiableList(properties_);
-            bitField0_ = (bitField0_ & ~0x00001000);
+            bitField0_ = (bitField0_ & ~0x00002000);
           }
           result.properties_ = properties_;
         } else {
           result.properties_ = propertiesBuilder_.build();
         }
         if (nestedTypesBuilder_ == null) {
-          if (((bitField0_ & 0x00002000) != 0)) {
+          if (((bitField0_ & 0x00004000) != 0)) {
             nestedTypes_ = java.util.Collections.unmodifiableList(nestedTypes_);
-            bitField0_ = (bitField0_ & ~0x00002000);
+            bitField0_ = (bitField0_ & ~0x00004000);
           }
           result.nestedTypes_ = nestedTypes_;
         } else {
           result.nestedTypes_ = nestedTypesBuilder_.build();
         }
         if (attributesBuilder_ == null) {
-          if (((bitField0_ & 0x00004000) != 0)) {
+          if (((bitField0_ & 0x00008000) != 0)) {
             attributes_ = java.util.Collections.unmodifiableList(attributes_);
-            bitField0_ = (bitField0_ & ~0x00004000);
+            bitField0_ = (bitField0_ & ~0x00008000);
           }
           result.attributes_ = attributes_;
         } else {
           result.attributes_ = attributesBuilder_.build();
         }
         if (genericTypeArgumentsBuilder_ == null) {
-          if (((bitField0_ & 0x00008000) != 0)) {
+          if (((bitField0_ & 0x00010000) != 0)) {
             genericTypeArguments_ = java.util.Collections.unmodifiableList(genericTypeArguments_);
-            bitField0_ = (bitField0_ & ~0x00008000);
+            bitField0_ = (bitField0_ & ~0x00010000);
           }
           result.genericTypeArguments_ = genericTypeArguments_;
         } else {
           result.genericTypeArguments_ = genericTypeArgumentsBuilder_.build();
         }
         if (eventsBuilder_ == null) {
-          if (((bitField0_ & 0x00020000) != 0)) {
+          if (((bitField0_ & 0x00040000) != 0)) {
             events_ = java.util.Collections.unmodifiableList(events_);
-            bitField0_ = (bitField0_ & ~0x00020000);
+            bitField0_ = (bitField0_ & ~0x00040000);
           }
           result.events_ = events_;
         } else {
@@ -3251,36 +3514,39 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private void buildPartial0(soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition result) {
         int from_bitField0_ = bitField0_;
         if (((from_bitField0_ & 0x00000001) != 0)) {
-          result.accessibility_ = accessibility_;
+          result.error_ = error_;
         }
         if (((from_bitField0_ & 0x00000002) != 0)) {
-          result.fullname_ = fullname_;
+          result.accessibility_ = accessibility_;
         }
         if (((from_bitField0_ & 0x00000004) != 0)) {
-          result.namespace_ = namespace_;
+          result.fullname_ = fullname_;
         }
         if (((from_bitField0_ & 0x00000008) != 0)) {
-          result.isAbstract_ = isAbstract_;
+          result.namespace_ = namespace_;
         }
         if (((from_bitField0_ & 0x00000010) != 0)) {
-          result.isReadOnly_ = isReadOnly_;
+          result.isAbstract_ = isAbstract_;
         }
         if (((from_bitField0_ & 0x00000020) != 0)) {
-          result.isSealed_ = isSealed_;
+          result.isReadOnly_ = isReadOnly_;
         }
         if (((from_bitField0_ & 0x00000040) != 0)) {
-          result.isStatic_ = isStatic_;
+          result.isSealed_ = isSealed_;
         }
         if (((from_bitField0_ & 0x00000080) != 0)) {
+          result.isStatic_ = isStatic_;
+        }
+        if (((from_bitField0_ & 0x00000100) != 0)) {
           result.declaringOuterClass_ = declaringOuterClass_;
         }
-        if (((from_bitField0_ & 0x00000200) != 0)) {
+        if (((from_bitField0_ & 0x00000400) != 0)) {
           result.typeKind_ = typeKind_;
         }
-        if (((from_bitField0_ & 0x00010000) != 0)) {
+        if (((from_bitField0_ & 0x00020000) != 0)) {
           result.arrayDimensions_ = arrayDimensions_;
         }
-        if (((from_bitField0_ & 0x00040000) != 0)) {
+        if (((from_bitField0_ & 0x00080000) != 0)) {
           result.peToken_ = peToken_;
         }
       }
@@ -3297,17 +3563,22 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
 
       public Builder mergeFrom(soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition other) {
         if (other == soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition.getDefaultInstance()) return this;
+        if (!other.getError().isEmpty()) {
+          error_ = other.error_;
+          bitField0_ |= 0x00000001;
+          onChanged();
+        }
         if (other.accessibility_ != 0) {
           setAccessibilityValue(other.getAccessibilityValue());
         }
         if (!other.getFullname().isEmpty()) {
           fullname_ = other.fullname_;
-          bitField0_ |= 0x00000002;
+          bitField0_ |= 0x00000004;
           onChanged();
         }
         if (!other.getNamespace().isEmpty()) {
           namespace_ = other.namespace_;
-          bitField0_ |= 0x00000004;
+          bitField0_ |= 0x00000008;
           onChanged();
         }
         if (other.getIsAbstract() != false) {
@@ -3324,14 +3595,14 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         }
         if (!other.getDeclaringOuterClass().isEmpty()) {
           declaringOuterClass_ = other.declaringOuterClass_;
-          bitField0_ |= 0x00000080;
+          bitField0_ |= 0x00000100;
           onChanged();
         }
         if (directBaseTypesBuilder_ == null) {
           if (!other.directBaseTypes_.isEmpty()) {
             if (directBaseTypes_.isEmpty()) {
               directBaseTypes_ = other.directBaseTypes_;
-              bitField0_ = (bitField0_ & ~0x00000100);
+              bitField0_ = (bitField0_ & ~0x00000200);
             } else {
               ensureDirectBaseTypesIsMutable();
               directBaseTypes_.addAll(other.directBaseTypes_);
@@ -3344,7 +3615,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               directBaseTypesBuilder_.dispose();
               directBaseTypesBuilder_ = null;
               directBaseTypes_ = other.directBaseTypes_;
-              bitField0_ = (bitField0_ & ~0x00000100);
+              bitField0_ = (bitField0_ & ~0x00000200);
               directBaseTypesBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetDirectBaseTypesFieldBuilder() : null;
@@ -3360,7 +3631,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           if (!other.methods_.isEmpty()) {
             if (methods_.isEmpty()) {
               methods_ = other.methods_;
-              bitField0_ = (bitField0_ & ~0x00000400);
+              bitField0_ = (bitField0_ & ~0x00000800);
             } else {
               ensureMethodsIsMutable();
               methods_.addAll(other.methods_);
@@ -3373,7 +3644,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               methodsBuilder_.dispose();
               methodsBuilder_ = null;
               methods_ = other.methods_;
-              bitField0_ = (bitField0_ & ~0x00000400);
+              bitField0_ = (bitField0_ & ~0x00000800);
               methodsBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetMethodsFieldBuilder() : null;
@@ -3386,7 +3657,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           if (!other.fields_.isEmpty()) {
             if (fields_.isEmpty()) {
               fields_ = other.fields_;
-              bitField0_ = (bitField0_ & ~0x00000800);
+              bitField0_ = (bitField0_ & ~0x00001000);
             } else {
               ensureFieldsIsMutable();
               fields_.addAll(other.fields_);
@@ -3399,7 +3670,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               fieldsBuilder_.dispose();
               fieldsBuilder_ = null;
               fields_ = other.fields_;
-              bitField0_ = (bitField0_ & ~0x00000800);
+              bitField0_ = (bitField0_ & ~0x00001000);
               fieldsBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetFieldsFieldBuilder() : null;
@@ -3412,7 +3683,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           if (!other.properties_.isEmpty()) {
             if (properties_.isEmpty()) {
               properties_ = other.properties_;
-              bitField0_ = (bitField0_ & ~0x00001000);
+              bitField0_ = (bitField0_ & ~0x00002000);
             } else {
               ensurePropertiesIsMutable();
               properties_.addAll(other.properties_);
@@ -3425,7 +3696,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               propertiesBuilder_.dispose();
               propertiesBuilder_ = null;
               properties_ = other.properties_;
-              bitField0_ = (bitField0_ & ~0x00001000);
+              bitField0_ = (bitField0_ & ~0x00002000);
               propertiesBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetPropertiesFieldBuilder() : null;
@@ -3438,7 +3709,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           if (!other.nestedTypes_.isEmpty()) {
             if (nestedTypes_.isEmpty()) {
               nestedTypes_ = other.nestedTypes_;
-              bitField0_ = (bitField0_ & ~0x00002000);
+              bitField0_ = (bitField0_ & ~0x00004000);
             } else {
               ensureNestedTypesIsMutable();
               nestedTypes_.addAll(other.nestedTypes_);
@@ -3451,7 +3722,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               nestedTypesBuilder_.dispose();
               nestedTypesBuilder_ = null;
               nestedTypes_ = other.nestedTypes_;
-              bitField0_ = (bitField0_ & ~0x00002000);
+              bitField0_ = (bitField0_ & ~0x00004000);
               nestedTypesBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetNestedTypesFieldBuilder() : null;
@@ -3464,7 +3735,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           if (!other.attributes_.isEmpty()) {
             if (attributes_.isEmpty()) {
               attributes_ = other.attributes_;
-              bitField0_ = (bitField0_ & ~0x00004000);
+              bitField0_ = (bitField0_ & ~0x00008000);
             } else {
               ensureAttributesIsMutable();
               attributes_.addAll(other.attributes_);
@@ -3477,7 +3748,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               attributesBuilder_.dispose();
               attributesBuilder_ = null;
               attributes_ = other.attributes_;
-              bitField0_ = (bitField0_ & ~0x00004000);
+              bitField0_ = (bitField0_ & ~0x00008000);
               attributesBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetAttributesFieldBuilder() : null;
@@ -3490,7 +3761,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           if (!other.genericTypeArguments_.isEmpty()) {
             if (genericTypeArguments_.isEmpty()) {
               genericTypeArguments_ = other.genericTypeArguments_;
-              bitField0_ = (bitField0_ & ~0x00008000);
+              bitField0_ = (bitField0_ & ~0x00010000);
             } else {
               ensureGenericTypeArgumentsIsMutable();
               genericTypeArguments_.addAll(other.genericTypeArguments_);
@@ -3503,7 +3774,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               genericTypeArgumentsBuilder_.dispose();
               genericTypeArgumentsBuilder_ = null;
               genericTypeArguments_ = other.genericTypeArguments_;
-              bitField0_ = (bitField0_ & ~0x00008000);
+              bitField0_ = (bitField0_ & ~0x00010000);
               genericTypeArgumentsBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetGenericTypeArgumentsFieldBuilder() : null;
@@ -3519,7 +3790,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           if (!other.events_.isEmpty()) {
             if (events_.isEmpty()) {
               events_ = other.events_;
-              bitField0_ = (bitField0_ & ~0x00020000);
+              bitField0_ = (bitField0_ & ~0x00040000);
             } else {
               ensureEventsIsMutable();
               events_.addAll(other.events_);
@@ -3532,7 +3803,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               eventsBuilder_.dispose();
               eventsBuilder_ = null;
               events_ = other.events_;
-              bitField0_ = (bitField0_ & ~0x00020000);
+              bitField0_ = (bitField0_ & ~0x00040000);
               eventsBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetEventsFieldBuilder() : null;
@@ -3570,42 +3841,42 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
                 break;
               case 8: {
                 accessibility_ = input.readEnum();
-                bitField0_ |= 0x00000001;
+                bitField0_ |= 0x00000002;
                 break;
               } // case 8
               case 18: {
                 fullname_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000002;
+                bitField0_ |= 0x00000004;
                 break;
               } // case 18
               case 26: {
                 namespace_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000004;
+                bitField0_ |= 0x00000008;
                 break;
               } // case 26
               case 32: {
                 isAbstract_ = input.readBool();
-                bitField0_ |= 0x00000008;
+                bitField0_ |= 0x00000010;
                 break;
               } // case 32
               case 40: {
                 isReadOnly_ = input.readBool();
-                bitField0_ |= 0x00000010;
+                bitField0_ |= 0x00000020;
                 break;
               } // case 40
               case 48: {
                 isSealed_ = input.readBool();
-                bitField0_ |= 0x00000020;
+                bitField0_ |= 0x00000040;
                 break;
               } // case 48
               case 56: {
                 isStatic_ = input.readBool();
-                bitField0_ |= 0x00000040;
+                bitField0_ |= 0x00000080;
                 break;
               } // case 56
               case 66: {
                 declaringOuterClass_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000080;
+                bitField0_ |= 0x00000100;
                 break;
               } // case 66
               case 74: {
@@ -3623,7 +3894,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               } // case 74
               case 80: {
                 typeKind_ = input.readEnum();
-                bitField0_ |= 0x00000200;
+                bitField0_ |= 0x00000400;
                 break;
               } // case 80
               case 90: {
@@ -3706,7 +3977,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               } // case 130
               case 136: {
                 arrayDimensions_ = input.readInt32();
-                bitField0_ |= 0x00010000;
+                bitField0_ |= 0x00020000;
                 break;
               } // case 136
               case 146: {
@@ -3724,9 +3995,14 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
               } // case 146
               case 152: {
                 peToken_ = input.readInt32();
-                bitField0_ |= 0x00040000;
+                bitField0_ |= 0x00080000;
                 break;
               } // case 152
+              case 802: {
+                error_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000001;
+                break;
+              } // case 802
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -3744,6 +4020,98 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       }
       private int bitField0_;
 
+      private java.lang.Object error_ = "";
+      /**
+       * <pre>
+       * Set when the type definition could not be produced; the definition is empty then.
+       * </pre>
+       *
+       * <code>string error = 100;</code>
+       * @return The error.
+       */
+      public java.lang.String getError() {
+        java.lang.Object ref = error_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          error_ = s;
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <pre>
+       * Set when the type definition could not be produced; the definition is empty then.
+       * </pre>
+       *
+       * <code>string error = 100;</code>
+       * @return The bytes for error.
+       */
+      public com.google.protobuf.ByteString
+          getErrorBytes() {
+        java.lang.Object ref = error_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          error_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <pre>
+       * Set when the type definition could not be produced; the definition is empty then.
+       * </pre>
+       *
+       * <code>string error = 100;</code>
+       * @param value The error to set.
+       * @return This builder for chaining.
+       */
+      public Builder setError(
+          java.lang.String value) {
+        java.util.Objects.requireNonNull(value);
+        error_ = value;
+        bitField0_ |= 0x00000001;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * Set when the type definition could not be produced; the definition is empty then.
+       * </pre>
+       *
+       * <code>string error = 100;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearError() {
+        error_ = getDefaultInstance().getError();
+        bitField0_ = (bitField0_ & ~0x00000001);
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * Set when the type definition could not be produced; the definition is empty then.
+       * </pre>
+       *
+       * <code>string error = 100;</code>
+       * @param value The bytes for error to set.
+       * @return This builder for chaining.
+       */
+      public Builder setErrorBytes(
+          com.google.protobuf.ByteString value) {
+        java.util.Objects.requireNonNull(value);
+        checkByteStringIsUtf8(value);
+        error_ = value;
+        bitField0_ |= 0x00000001;
+        onChanged();
+        return this;
+      }
+
       private int accessibility_ = 0;
       /**
        * <code>.Accessibility accessibility = 1;</code>
@@ -3759,7 +4127,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        */
       public Builder setAccessibilityValue(int value) {
         accessibility_ = value;
-        bitField0_ |= 0x00000001;
+        bitField0_ |= 0x00000002;
         onChanged();
         return this;
       }
@@ -3780,7 +4148,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        */
       public Builder setAccessibility(soot.dotnet.proto.ProtoAssemblyAllTypes.Accessibility value) {
         java.util.Objects.requireNonNull(value);
-        bitField0_ |= 0x00000001;
+        bitField0_ |= 0x00000002;
         accessibility_ = value.getNumber();
         onChanged();
         return this;
@@ -3790,7 +4158,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearAccessibility() {
-        bitField0_ = (bitField0_ & ~0x00000001);
+        bitField0_ = (bitField0_ & ~0x00000002);
         accessibility_ = 0;
         onChanged();
         return this;
@@ -3839,7 +4207,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
         fullname_ = value;
-        bitField0_ |= 0x00000002;
+        bitField0_ |= 0x00000004;
         onChanged();
         return this;
       }
@@ -3849,7 +4217,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        */
       public Builder clearFullname() {
         fullname_ = getDefaultInstance().getFullname();
-        bitField0_ = (bitField0_ & ~0x00000002);
+        bitField0_ = (bitField0_ & ~0x00000004);
         onChanged();
         return this;
       }
@@ -3863,7 +4231,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
         fullname_ = value;
-        bitField0_ |= 0x00000002;
+        bitField0_ |= 0x00000004;
         onChanged();
         return this;
       }
@@ -3911,7 +4279,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
         namespace_ = value;
-        bitField0_ |= 0x00000004;
+        bitField0_ |= 0x00000008;
         onChanged();
         return this;
       }
@@ -3921,7 +4289,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        */
       public Builder clearNamespace() {
         namespace_ = getDefaultInstance().getNamespace();
-        bitField0_ = (bitField0_ & ~0x00000004);
+        bitField0_ = (bitField0_ & ~0x00000008);
         onChanged();
         return this;
       }
@@ -3935,7 +4303,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
         namespace_ = value;
-        bitField0_ |= 0x00000004;
+        bitField0_ |= 0x00000008;
         onChanged();
         return this;
       }
@@ -3957,7 +4325,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder setIsAbstract(boolean value) {
 
         isAbstract_ = value;
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
@@ -3966,7 +4334,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearIsAbstract() {
-        bitField0_ = (bitField0_ & ~0x00000008);
+        bitField0_ = (bitField0_ & ~0x00000010);
         isAbstract_ = false;
         onChanged();
         return this;
@@ -3989,7 +4357,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder setIsReadOnly(boolean value) {
 
         isReadOnly_ = value;
-        bitField0_ |= 0x00000010;
+        bitField0_ |= 0x00000020;
         onChanged();
         return this;
       }
@@ -3998,7 +4366,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearIsReadOnly() {
-        bitField0_ = (bitField0_ & ~0x00000010);
+        bitField0_ = (bitField0_ & ~0x00000020);
         isReadOnly_ = false;
         onChanged();
         return this;
@@ -4021,7 +4389,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder setIsSealed(boolean value) {
 
         isSealed_ = value;
-        bitField0_ |= 0x00000020;
+        bitField0_ |= 0x00000040;
         onChanged();
         return this;
       }
@@ -4030,7 +4398,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearIsSealed() {
-        bitField0_ = (bitField0_ & ~0x00000020);
+        bitField0_ = (bitField0_ & ~0x00000040);
         isSealed_ = false;
         onChanged();
         return this;
@@ -4053,7 +4421,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder setIsStatic(boolean value) {
 
         isStatic_ = value;
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000080;
         onChanged();
         return this;
       }
@@ -4062,7 +4430,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearIsStatic() {
-        bitField0_ = (bitField0_ & ~0x00000040);
+        bitField0_ = (bitField0_ & ~0x00000080);
         isStatic_ = false;
         onChanged();
         return this;
@@ -4111,7 +4479,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
         declaringOuterClass_ = value;
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000100;
         onChanged();
         return this;
       }
@@ -4121,7 +4489,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        */
       public Builder clearDeclaringOuterClass() {
         declaringOuterClass_ = getDefaultInstance().getDeclaringOuterClass();
-        bitField0_ = (bitField0_ & ~0x00000080);
+        bitField0_ = (bitField0_ & ~0x00000100);
         onChanged();
         return this;
       }
@@ -4135,7 +4503,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
         declaringOuterClass_ = value;
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000100;
         onChanged();
         return this;
       }
@@ -4143,9 +4511,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private java.util.List<soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition> directBaseTypes_ =
         java.util.Collections.emptyList();
       private void ensureDirectBaseTypesIsMutable() {
-        if (!((bitField0_ & 0x00000100) != 0)) {
+        if (!((bitField0_ & 0x00000200) != 0)) {
           directBaseTypes_ = new java.util.ArrayList<soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition>(directBaseTypes_);
-          bitField0_ |= 0x00000100;
+          bitField0_ |= 0x00000200;
          }
       }
 
@@ -4289,7 +4657,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clearDirectBaseTypes() {
         if (directBaseTypesBuilder_ == null) {
           directBaseTypes_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00000100);
+          bitField0_ = (bitField0_ & ~0x00000200);
           onChanged();
         } else {
           directBaseTypesBuilder_.clear();
@@ -4366,7 +4734,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           directBaseTypesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition, soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition.Builder, soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinitionOrBuilder>(
                   directBaseTypes_,
-                  ((bitField0_ & 0x00000100) != 0),
+                  ((bitField0_ & 0x00000200) != 0),
                   getParentForChildren(),
                   isClean());
           directBaseTypes_ = null;
@@ -4389,7 +4757,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        */
       public Builder setTypeKindValue(int value) {
         typeKind_ = value;
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000400;
         onChanged();
         return this;
       }
@@ -4410,7 +4778,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        */
       public Builder setTypeKind(soot.dotnet.proto.ProtoAssemblyAllTypes.TypeKindDef value) {
         java.util.Objects.requireNonNull(value);
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000400;
         typeKind_ = value.getNumber();
         onChanged();
         return this;
@@ -4420,7 +4788,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearTypeKind() {
-        bitField0_ = (bitField0_ & ~0x00000200);
+        bitField0_ = (bitField0_ & ~0x00000400);
         typeKind_ = 0;
         onChanged();
         return this;
@@ -4429,9 +4797,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private java.util.List<soot.dotnet.proto.ProtoAssemblyAllTypes.MethodDefinition> methods_ =
         java.util.Collections.emptyList();
       private void ensureMethodsIsMutable() {
-        if (!((bitField0_ & 0x00000400) != 0)) {
+        if (!((bitField0_ & 0x00000800) != 0)) {
           methods_ = new java.util.ArrayList<soot.dotnet.proto.ProtoAssemblyAllTypes.MethodDefinition>(methods_);
-          bitField0_ |= 0x00000400;
+          bitField0_ |= 0x00000800;
          }
       }
 
@@ -4575,7 +4943,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clearMethods() {
         if (methodsBuilder_ == null) {
           methods_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00000400);
+          bitField0_ = (bitField0_ & ~0x00000800);
           onChanged();
         } else {
           methodsBuilder_.clear();
@@ -4652,7 +5020,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           methodsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               soot.dotnet.proto.ProtoAssemblyAllTypes.MethodDefinition, soot.dotnet.proto.ProtoAssemblyAllTypes.MethodDefinition.Builder, soot.dotnet.proto.ProtoAssemblyAllTypes.MethodDefinitionOrBuilder>(
                   methods_,
-                  ((bitField0_ & 0x00000400) != 0),
+                  ((bitField0_ & 0x00000800) != 0),
                   getParentForChildren(),
                   isClean());
           methods_ = null;
@@ -4663,9 +5031,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private java.util.List<soot.dotnet.proto.ProtoAssemblyAllTypes.FieldDefinition> fields_ =
         java.util.Collections.emptyList();
       private void ensureFieldsIsMutable() {
-        if (!((bitField0_ & 0x00000800) != 0)) {
+        if (!((bitField0_ & 0x00001000) != 0)) {
           fields_ = new java.util.ArrayList<soot.dotnet.proto.ProtoAssemblyAllTypes.FieldDefinition>(fields_);
-          bitField0_ |= 0x00000800;
+          bitField0_ |= 0x00001000;
          }
       }
 
@@ -4809,7 +5177,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clearFields() {
         if (fieldsBuilder_ == null) {
           fields_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00000800);
+          bitField0_ = (bitField0_ & ~0x00001000);
           onChanged();
         } else {
           fieldsBuilder_.clear();
@@ -4886,7 +5254,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           fieldsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               soot.dotnet.proto.ProtoAssemblyAllTypes.FieldDefinition, soot.dotnet.proto.ProtoAssemblyAllTypes.FieldDefinition.Builder, soot.dotnet.proto.ProtoAssemblyAllTypes.FieldDefinitionOrBuilder>(
                   fields_,
-                  ((bitField0_ & 0x00000800) != 0),
+                  ((bitField0_ & 0x00001000) != 0),
                   getParentForChildren(),
                   isClean());
           fields_ = null;
@@ -4897,9 +5265,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private java.util.List<soot.dotnet.proto.ProtoAssemblyAllTypes.PropertyDefinition> properties_ =
         java.util.Collections.emptyList();
       private void ensurePropertiesIsMutable() {
-        if (!((bitField0_ & 0x00001000) != 0)) {
+        if (!((bitField0_ & 0x00002000) != 0)) {
           properties_ = new java.util.ArrayList<soot.dotnet.proto.ProtoAssemblyAllTypes.PropertyDefinition>(properties_);
-          bitField0_ |= 0x00001000;
+          bitField0_ |= 0x00002000;
          }
       }
 
@@ -5043,7 +5411,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clearProperties() {
         if (propertiesBuilder_ == null) {
           properties_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00001000);
+          bitField0_ = (bitField0_ & ~0x00002000);
           onChanged();
         } else {
           propertiesBuilder_.clear();
@@ -5120,7 +5488,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           propertiesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               soot.dotnet.proto.ProtoAssemblyAllTypes.PropertyDefinition, soot.dotnet.proto.ProtoAssemblyAllTypes.PropertyDefinition.Builder, soot.dotnet.proto.ProtoAssemblyAllTypes.PropertyDefinitionOrBuilder>(
                   properties_,
-                  ((bitField0_ & 0x00001000) != 0),
+                  ((bitField0_ & 0x00002000) != 0),
                   getParentForChildren(),
                   isClean());
           properties_ = null;
@@ -5131,9 +5499,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private java.util.List<soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition> nestedTypes_ =
         java.util.Collections.emptyList();
       private void ensureNestedTypesIsMutable() {
-        if (!((bitField0_ & 0x00002000) != 0)) {
+        if (!((bitField0_ & 0x00004000) != 0)) {
           nestedTypes_ = new java.util.ArrayList<soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition>(nestedTypes_);
-          bitField0_ |= 0x00002000;
+          bitField0_ |= 0x00004000;
          }
       }
 
@@ -5277,7 +5645,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clearNestedTypes() {
         if (nestedTypesBuilder_ == null) {
           nestedTypes_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00002000);
+          bitField0_ = (bitField0_ & ~0x00004000);
           onChanged();
         } else {
           nestedTypesBuilder_.clear();
@@ -5354,7 +5722,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           nestedTypesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition, soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition.Builder, soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinitionOrBuilder>(
                   nestedTypes_,
-                  ((bitField0_ & 0x00002000) != 0),
+                  ((bitField0_ & 0x00004000) != 0),
                   getParentForChildren(),
                   isClean());
           nestedTypes_ = null;
@@ -5365,9 +5733,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private java.util.List<soot.dotnet.proto.ProtoAssemblyAllTypes.AttributeDefinition> attributes_ =
         java.util.Collections.emptyList();
       private void ensureAttributesIsMutable() {
-        if (!((bitField0_ & 0x00004000) != 0)) {
+        if (!((bitField0_ & 0x00008000) != 0)) {
           attributes_ = new java.util.ArrayList<soot.dotnet.proto.ProtoAssemblyAllTypes.AttributeDefinition>(attributes_);
-          bitField0_ |= 0x00004000;
+          bitField0_ |= 0x00008000;
          }
       }
 
@@ -5511,7 +5879,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clearAttributes() {
         if (attributesBuilder_ == null) {
           attributes_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00004000);
+          bitField0_ = (bitField0_ & ~0x00008000);
           onChanged();
         } else {
           attributesBuilder_.clear();
@@ -5588,7 +5956,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           attributesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               soot.dotnet.proto.ProtoAssemblyAllTypes.AttributeDefinition, soot.dotnet.proto.ProtoAssemblyAllTypes.AttributeDefinition.Builder, soot.dotnet.proto.ProtoAssemblyAllTypes.AttributeDefinitionOrBuilder>(
                   attributes_,
-                  ((bitField0_ & 0x00004000) != 0),
+                  ((bitField0_ & 0x00008000) != 0),
                   getParentForChildren(),
                   isClean());
           attributes_ = null;
@@ -5599,9 +5967,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private java.util.List<soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition> genericTypeArguments_ =
         java.util.Collections.emptyList();
       private void ensureGenericTypeArgumentsIsMutable() {
-        if (!((bitField0_ & 0x00008000) != 0)) {
+        if (!((bitField0_ & 0x00010000) != 0)) {
           genericTypeArguments_ = new java.util.ArrayList<soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition>(genericTypeArguments_);
-          bitField0_ |= 0x00008000;
+          bitField0_ |= 0x00010000;
          }
       }
 
@@ -5745,7 +6113,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clearGenericTypeArguments() {
         if (genericTypeArgumentsBuilder_ == null) {
           genericTypeArguments_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00008000);
+          bitField0_ = (bitField0_ & ~0x00010000);
           onChanged();
         } else {
           genericTypeArgumentsBuilder_.clear();
@@ -5822,7 +6190,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           genericTypeArgumentsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition, soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinition.Builder, soot.dotnet.proto.ProtoAssemblyAllTypes.TypeDefinitionOrBuilder>(
                   genericTypeArguments_,
-                  ((bitField0_ & 0x00008000) != 0),
+                  ((bitField0_ & 0x00010000) != 0),
                   getParentForChildren(),
                   isClean());
           genericTypeArguments_ = null;
@@ -5847,7 +6215,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder setArrayDimensions(int value) {
 
         arrayDimensions_ = value;
-        bitField0_ |= 0x00010000;
+        bitField0_ |= 0x00020000;
         onChanged();
         return this;
       }
@@ -5856,7 +6224,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearArrayDimensions() {
-        bitField0_ = (bitField0_ & ~0x00010000);
+        bitField0_ = (bitField0_ & ~0x00020000);
         arrayDimensions_ = 0;
         onChanged();
         return this;
@@ -5865,9 +6233,9 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       private java.util.List<soot.dotnet.proto.ProtoAssemblyAllTypes.EventDefinition> events_ =
         java.util.Collections.emptyList();
       private void ensureEventsIsMutable() {
-        if (!((bitField0_ & 0x00020000) != 0)) {
+        if (!((bitField0_ & 0x00040000) != 0)) {
           events_ = new java.util.ArrayList<soot.dotnet.proto.ProtoAssemblyAllTypes.EventDefinition>(events_);
-          bitField0_ |= 0x00020000;
+          bitField0_ |= 0x00040000;
          }
       }
 
@@ -6011,7 +6379,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder clearEvents() {
         if (eventsBuilder_ == null) {
           events_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00020000);
+          bitField0_ = (bitField0_ & ~0x00040000);
           onChanged();
         } else {
           eventsBuilder_.clear();
@@ -6088,7 +6456,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
           eventsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               soot.dotnet.proto.ProtoAssemblyAllTypes.EventDefinition, soot.dotnet.proto.ProtoAssemblyAllTypes.EventDefinition.Builder, soot.dotnet.proto.ProtoAssemblyAllTypes.EventDefinitionOrBuilder>(
                   events_,
-                  ((bitField0_ & 0x00020000) != 0),
+                  ((bitField0_ & 0x00040000) != 0),
                   getParentForChildren(),
                   isClean());
           events_ = null;
@@ -6121,7 +6489,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       public Builder setPeToken(int value) {
 
         peToken_ = value;
-        bitField0_ |= 0x00040000;
+        bitField0_ |= 0x00080000;
         onChanged();
         return this;
       }
@@ -6134,7 +6502,7 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearPeToken() {
-        bitField0_ = (bitField0_ & ~0x00040000);
+        bitField0_ = (bitField0_ & ~0x00080000);
         peToken_ = 0;
         onChanged();
         return this;
@@ -20655,110 +21023,111 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\026AssemblyAllTypes.proto\"_\n\020AssemblyAllT" +
+      "\n\026AssemblyAllTypes.proto\"n\n\020AssemblyAllT" +
       "ypes\022&\n\rlist_of_types\030\001 \003(\0132\017.TypeDefini" +
       "tion\022#\n\033all_referenced_module_types\030\002 \003(" +
-      "\t\"\330\004\n\016TypeDefinition\022%\n\raccessibility\030\001 " +
-      "\001(\0162\016.Accessibility\022\020\n\010fullname\030\002 \001(\t\022\021\n" +
-      "\tnamespace\030\003 \001(\t\022\023\n\013is_abstract\030\004 \001(\010\022\024\n" +
-      "\014is_read_only\030\005 \001(\010\022\021\n\tis_sealed\030\006 \001(\010\022\021" +
-      "\n\tis_static\030\007 \001(\010\022\035\n\025declaring_outer_cla" +
-      "ss\030\010 \001(\t\022*\n\021direct_base_types\030\t \003(\0132\017.Ty" +
-      "peDefinition\022\037\n\ttype_kind\030\n \001(\0162\014.TypeKi" +
-      "ndDef\022\"\n\007methods\030\013 \003(\0132\021.MethodDefinitio" +
-      "n\022 \n\006fields\030\014 \003(\0132\020.FieldDefinition\022\'\n\np" +
-      "roperties\030\r \003(\0132\023.PropertyDefinition\022%\n\014" +
-      "nested_types\030\016 \003(\0132\017.TypeDefinition\022(\n\na" +
-      "ttributes\030\017 \003(\0132\024.AttributeDefinition\022/\n" +
-      "\026generic_type_arguments\030\020 \003(\0132\017.TypeDefi" +
-      "nition\022\030\n\020array_dimensions\030\021 \001(\005\022 \n\006even" +
-      "ts\030\022 \003(\0132\020.EventDefinition\022\020\n\010pe_token\030\023" +
-      " \001(\005\"\234\004\n\020MethodDefinition\022%\n\raccessibili" +
-      "ty\030\001 \001(\0162\016.Accessibility\022\014\n\004name\030\002 \001(\t\022\020" +
-      "\n\010has_body\030\003 \001(\010\022\'\n\tparameter\030\004 \003(\0132\024.Pa" +
-      "rameterDefinition\022\023\n\013is_abstract\030\005 \001(\010\022\023" +
-      "\n\013is_accessor\030\006 \001(\010\022\026\n\016is_constructor\030\007 " +
-      "\001(\010\022\025\n\ris_destructor\030\010 \001(\010\022,\n$is_explici" +
-      "t_interface_implementation\030\t \001(\010\022\021\n\tis_s" +
-      "tatic\030\n \001(\010\022\022\n\nis_virtual\030\013 \001(\010\022\023\n\013is_op" +
-      "erator\030\020 \001(\010\022\021\n\tis_extern\030\021 \001(\010\022\021\n\tis_un" +
-      "safe\030\022 \001(\010\022\021\n\tis_sealed\030\023 \001(\010\022$\n\013return_" +
-      "type\030\014 \001(\0132\017.TypeDefinition\022(\n\nattribute" +
-      "s\030\r \003(\0132\024.AttributeDefinition\022\021\n\tfull_na" +
-      "me\030\016 \001(\t\022\'\n\016declaring_type\030\017 \001(\0132\017.TypeD" +
-      "efinition\022\020\n\010pe_token\030\024 \001(\005\"\220\001\n\023Paramete" +
-      "rDefinition\022\035\n\004type\030\001 \001(\0132\017.TypeDefiniti" +
-      "on\022\026\n\016parameter_name\030\002 \001(\t\022\016\n\006is_ref\030\003 \001" +
-      "(\010\022\016\n\006is_out\030\004 \001(\010\022\r\n\005is_in\030\005 \001(\010\022\023\n\013is_" +
-      "optional\030\006 \001(\010\"\274\005\n\017FieldDefinition\022%\n\rac" +
-      "cessibility\030\001 \001(\0162\016.Accessibility\022\023\n\013is_" +
-      "abstract\030\002 \001(\010\022\021\n\tis_sealed\030\003 \001(\010\022,\n$is_" +
-      "explicit_interface_implementation\030\004 \001(\010\022" +
-      "\023\n\013is_override\030\005 \001(\010\022\022\n\nis_virtual\030\006 \001(\010" +
-      "\022\020\n\010is_const\030\007 \001(\010\022\024\n\014is_read_only\030\010 \001(\010" +
-      "\022\021\n\tis_static\030\t \001(\010\022\035\n\004type\030\n \001(\0132\017.Type" +
-      "Definition\022\037\n\ttype_kind\030\016 \001(\0162\014.TypeKind" +
-      "Def\022\014\n\004name\030\013 \001(\t\022\021\n\tfull_name\030\014 \001(\t\022\'\n\016" +
-      "declaring_type\030\r \001(\0132\017.TypeDefinition\022(\n" +
-      "\nattributes\030\017 \003(\0132\024.AttributeDefinition\022" +
-      "\020\n\010pe_token\030\020 \001(\005\022\035\n\025value_constant_stri" +
-      "ng\030\021 \001(\t\022\034\n\024value_constant_int64\030\023 \001(\003\022\034" +
-      "\n\024value_constant_float\030\024 \001(\002\022\035\n\025value_co" +
-      "nstant_double\030\025 \001(\001\022\033\n\023value_constant_bo" +
-      "ol\0307 \001(\010\022\035\n\025value_constant_uint64\030; \001(\004\022" +
-      "\036\n\rconstant_type\030\035 \001(\0162\007.IlType\022\032\n\riniti" +
-      "al_value\030< \001(\014H\000\210\001\001B\020\n\016_initial_value\"\322\003" +
-      "\n\022PropertyDefinition\022%\n\raccessibility\030\001 " +
-      "\001(\0162\016.Accessibility\022\017\n\007can_get\030\002 \001(\010\022\017\n\007" +
-      "can_set\030\003 \001(\010\022\023\n\013is_abstract\030\004 \001(\010\022\021\n\tis" +
-      "_sealed\030\005 \001(\010\022,\n$is_explicit_interface_i" +
-      "mplementation\030\006 \001(\010\022\023\n\013is_override\030\007 \001(\010" +
-      "\022\022\n\nis_virtual\030\010 \001(\010\022\021\n\tis_static\030\t \001(\010\022" +
-      "\021\n\tis_extern\030\017 \001(\010\022!\n\006getter\030\n \001(\0132\021.Met" +
-      "hodDefinition\022!\n\006setter\030\013 \001(\0132\021.MethodDe" +
-      "finition\022\035\n\004type\030\014 \001(\0132\017.TypeDefinition\022" +
-      "\037\n\ttype_kind\030\016 \001(\0162\014.TypeKindDef\022\014\n\004name" +
-      "\030\r \001(\t\022(\n\nattributes\030\020 \003(\0132\024.AttributeDe" +
-      "finition\022\020\n\010pe_token\030\021 \001(\005\"\301\001\n\023Attribute" +
-      "Definition\022\'\n\016attribute_type\030\001 \001(\0132\017.Typ" +
-      "eDefinition\022\023\n\013constructor\030\002 \001(\t\0225\n\017fixe" +
-      "d_arguments\030\003 \003(\0132\034.AttributeArgumentDef" +
-      "inition\0225\n\017named_arguments\030\004 \003(\0132\034.Attri" +
-      "buteArgumentDefinition\"\265\001\n\033AttributeArgu" +
-      "mentDefinition\022\035\n\004type\030\001 \001(\0132\017.TypeDefin" +
-      "ition\022\014\n\004name\030\002 \001(\t\022\024\n\014value_string\030\003 \003(" +
-      "\t\022\023\n\013value_int32\030\004 \003(\005\022\023\n\013value_int64\030\005 " +
-      "\003(\003\022\024\n\014value_double\030\006 \003(\001\022\023\n\013value_float" +
-      "\030\007 \003(\002\"\272\002\n\017EventDefinition\022%\n\raccessibil" +
-      "ity\030\001 \001(\0162\016.Accessibility\022.\n\023add_accesso" +
-      "r_method\030\002 \001(\0132\021.MethodDefinition\022\017\n\007can" +
-      "_add\030\003 \001(\010\022\022\n\ncan_invoke\030\004 \001(\010\022\022\n\ncan_re" +
-      "move\030\005 \001(\010\022\021\n\tfull_name\030\006 \001(\t\0221\n\026invoke_" +
-      "accessor_method\030\007 \001(\0132\021.MethodDefinition" +
-      "\022\014\n\004name\030\010 \001(\t\0221\n\026remove_accessor_method" +
-      "\030\t \001(\0132\021.MethodDefinition\022\020\n\010pe_token\030\n " +
-      "\001(\005*\206\001\n\rAccessibility\022\010\n\004NONE\020\000\022\013\n\007PRIVA" +
-      "TE\020\001\022\n\n\006PUBLIC\020\002\022\014\n\010INTERNAL\020\003\022\r\n\tPROTEC" +
-      "TED\020\004\022\032\n\026PROTECTED_AND_INTERNAL\020\005\022\031\n\025PRO" +
-      "TECTED_OR_INTERNAL\020\006*\376\001\n\006IlType\022\020\n\014type_" +
-      "unknown\020\000\022\017\n\013type_string\020\001\022\016\n\ntype_int32" +
-      "\020\002\022\016\n\ntype_int64\020\003\022\017\n\013type_uint32\020\004\022\017\n\013t" +
-      "ype_uint64\020\005\022\016\n\ntype_float\020\006\022\017\n\013type_dou" +
-      "ble\020\007\022\r\n\ttype_bool\020\010\022\r\n\ttype_byte\020\t\022\016\n\nt" +
-      "ype_sbyte\020\n\022\017\n\013type_uint16\020\013\022\016\n\ntype_int" +
-      "16\020\014\022\r\n\ttype_char\020\r\022\020\n\014type_decimal\020\016*\366\002" +
-      "\n\013TypeKindDef\022\013\n\007NO_TYPE\020\000\022\t\n\005OTHER\020\001\022\t\n" +
-      "\005CLASS\020\002\022\r\n\tINTERFACE\020\003\022\n\n\006STRUCT\020\004\022\014\n\010D" +
-      "ELEGATE\020\005\022\010\n\004ENUM\020\006\022\010\n\004VOID\020\007\022\013\n\007UNKNOWN" +
-      "\020\010\022\010\n\004NULL\020\t\022\r\n\tNONE_TYPE\020\n\022\013\n\007DYNAMIC\020\013" +
-      "\022\024\n\020UNBOUND_TYPE_ARG\020\014\022\022\n\016TYPE_PARAMETER" +
-      "\020\r\022\t\n\005ARRAY\020\016\022\013\n\007POINTER\020\017\022\n\n\006BY_REF\020\020\022\020" +
-      "\n\014INTERSECTION\020\021\022\014\n\010ARG_LIST\020\022\022\t\n\005TUPLE\020" +
-      "\023\022\013\n\007MOD_OPT\020\024\022\013\n\007MOD_REQ\020\025\022\t\n\005N_INT\020\026\022\n" +
-      "\n\006N_UINT\020\027\022\024\n\020FUNCTION_POINTER\020\030\022\024\n\020BY_R" +
-      "EF_AND_ARRAY\020\031BS\n\021soot.dotnet.protoB\025Pro" +
-      "toAssemblyAllTypes\252\002&Soot.Dotnet.Decompi" +
-      "ler.Models.Protobufb\006proto3"
+      "\t\022\r\n\005error\030\003 \001(\t\"\347\004\n\016TypeDefinition\022\r\n\005e" +
+      "rror\030d \001(\t\022%\n\raccessibility\030\001 \001(\0162\016.Acce" +
+      "ssibility\022\020\n\010fullname\030\002 \001(\t\022\021\n\tnamespace" +
+      "\030\003 \001(\t\022\023\n\013is_abstract\030\004 \001(\010\022\024\n\014is_read_o" +
+      "nly\030\005 \001(\010\022\021\n\tis_sealed\030\006 \001(\010\022\021\n\tis_stati" +
+      "c\030\007 \001(\010\022\035\n\025declaring_outer_class\030\010 \001(\t\022*" +
+      "\n\021direct_base_types\030\t \003(\0132\017.TypeDefiniti" +
+      "on\022\037\n\ttype_kind\030\n \001(\0162\014.TypeKindDef\022\"\n\007m" +
+      "ethods\030\013 \003(\0132\021.MethodDefinition\022 \n\006field" +
+      "s\030\014 \003(\0132\020.FieldDefinition\022\'\n\nproperties\030" +
+      "\r \003(\0132\023.PropertyDefinition\022%\n\014nested_typ" +
+      "es\030\016 \003(\0132\017.TypeDefinition\022(\n\nattributes\030" +
+      "\017 \003(\0132\024.AttributeDefinition\022/\n\026generic_t" +
+      "ype_arguments\030\020 \003(\0132\017.TypeDefinition\022\030\n\020" +
+      "array_dimensions\030\021 \001(\005\022 \n\006events\030\022 \003(\0132\020" +
+      ".EventDefinition\022\020\n\010pe_token\030\023 \001(\005\"\234\004\n\020M" +
+      "ethodDefinition\022%\n\raccessibility\030\001 \001(\0162\016" +
+      ".Accessibility\022\014\n\004name\030\002 \001(\t\022\020\n\010has_body" +
+      "\030\003 \001(\010\022\'\n\tparameter\030\004 \003(\0132\024.ParameterDef" +
+      "inition\022\023\n\013is_abstract\030\005 \001(\010\022\023\n\013is_acces" +
+      "sor\030\006 \001(\010\022\026\n\016is_constructor\030\007 \001(\010\022\025\n\ris_" +
+      "destructor\030\010 \001(\010\022,\n$is_explicit_interfac" +
+      "e_implementation\030\t \001(\010\022\021\n\tis_static\030\n \001(" +
+      "\010\022\022\n\nis_virtual\030\013 \001(\010\022\023\n\013is_operator\030\020 \001" +
+      "(\010\022\021\n\tis_extern\030\021 \001(\010\022\021\n\tis_unsafe\030\022 \001(\010" +
+      "\022\021\n\tis_sealed\030\023 \001(\010\022$\n\013return_type\030\014 \001(\013" +
+      "2\017.TypeDefinition\022(\n\nattributes\030\r \003(\0132\024." +
+      "AttributeDefinition\022\021\n\tfull_name\030\016 \001(\t\022\'" +
+      "\n\016declaring_type\030\017 \001(\0132\017.TypeDefinition\022" +
+      "\020\n\010pe_token\030\024 \001(\005\"\220\001\n\023ParameterDefinitio" +
+      "n\022\035\n\004type\030\001 \001(\0132\017.TypeDefinition\022\026\n\016para" +
+      "meter_name\030\002 \001(\t\022\016\n\006is_ref\030\003 \001(\010\022\016\n\006is_o" +
+      "ut\030\004 \001(\010\022\r\n\005is_in\030\005 \001(\010\022\023\n\013is_optional\030\006" +
+      " \001(\010\"\274\005\n\017FieldDefinition\022%\n\raccessibilit" +
+      "y\030\001 \001(\0162\016.Accessibility\022\023\n\013is_abstract\030\002" +
+      " \001(\010\022\021\n\tis_sealed\030\003 \001(\010\022,\n$is_explicit_i" +
+      "nterface_implementation\030\004 \001(\010\022\023\n\013is_over" +
+      "ride\030\005 \001(\010\022\022\n\nis_virtual\030\006 \001(\010\022\020\n\010is_con" +
+      "st\030\007 \001(\010\022\024\n\014is_read_only\030\010 \001(\010\022\021\n\tis_sta" +
+      "tic\030\t \001(\010\022\035\n\004type\030\n \001(\0132\017.TypeDefinition" +
+      "\022\037\n\ttype_kind\030\016 \001(\0162\014.TypeKindDef\022\014\n\004nam" +
+      "e\030\013 \001(\t\022\021\n\tfull_name\030\014 \001(\t\022\'\n\016declaring_" +
+      "type\030\r \001(\0132\017.TypeDefinition\022(\n\nattribute" +
+      "s\030\017 \003(\0132\024.AttributeDefinition\022\020\n\010pe_toke" +
+      "n\030\020 \001(\005\022\035\n\025value_constant_string\030\021 \001(\t\022\034" +
+      "\n\024value_constant_int64\030\023 \001(\003\022\034\n\024value_co" +
+      "nstant_float\030\024 \001(\002\022\035\n\025value_constant_dou" +
+      "ble\030\025 \001(\001\022\033\n\023value_constant_bool\0307 \001(\010\022\035" +
+      "\n\025value_constant_uint64\030; \001(\004\022\036\n\rconstan" +
+      "t_type\030\035 \001(\0162\007.IlType\022\032\n\rinitial_value\030<" +
+      " \001(\014H\000\210\001\001B\020\n\016_initial_value\"\322\003\n\022Property" +
+      "Definition\022%\n\raccessibility\030\001 \001(\0162\016.Acce" +
+      "ssibility\022\017\n\007can_get\030\002 \001(\010\022\017\n\007can_set\030\003 " +
+      "\001(\010\022\023\n\013is_abstract\030\004 \001(\010\022\021\n\tis_sealed\030\005 " +
+      "\001(\010\022,\n$is_explicit_interface_implementat" +
+      "ion\030\006 \001(\010\022\023\n\013is_override\030\007 \001(\010\022\022\n\nis_vir" +
+      "tual\030\010 \001(\010\022\021\n\tis_static\030\t \001(\010\022\021\n\tis_exte" +
+      "rn\030\017 \001(\010\022!\n\006getter\030\n \001(\0132\021.MethodDefinit" +
+      "ion\022!\n\006setter\030\013 \001(\0132\021.MethodDefinition\022\035" +
+      "\n\004type\030\014 \001(\0132\017.TypeDefinition\022\037\n\ttype_ki" +
+      "nd\030\016 \001(\0162\014.TypeKindDef\022\014\n\004name\030\r \001(\t\022(\n\n" +
+      "attributes\030\020 \003(\0132\024.AttributeDefinition\022\020" +
+      "\n\010pe_token\030\021 \001(\005\"\301\001\n\023AttributeDefinition" +
+      "\022\'\n\016attribute_type\030\001 \001(\0132\017.TypeDefinitio" +
+      "n\022\023\n\013constructor\030\002 \001(\t\0225\n\017fixed_argument" +
+      "s\030\003 \003(\0132\034.AttributeArgumentDefinition\0225\n" +
+      "\017named_arguments\030\004 \003(\0132\034.AttributeArgume" +
+      "ntDefinition\"\265\001\n\033AttributeArgumentDefini" +
+      "tion\022\035\n\004type\030\001 \001(\0132\017.TypeDefinition\022\014\n\004n" +
+      "ame\030\002 \001(\t\022\024\n\014value_string\030\003 \003(\t\022\023\n\013value" +
+      "_int32\030\004 \003(\005\022\023\n\013value_int64\030\005 \003(\003\022\024\n\014val" +
+      "ue_double\030\006 \003(\001\022\023\n\013value_float\030\007 \003(\002\"\272\002\n" +
+      "\017EventDefinition\022%\n\raccessibility\030\001 \001(\0162" +
+      "\016.Accessibility\022.\n\023add_accessor_method\030\002" +
+      " \001(\0132\021.MethodDefinition\022\017\n\007can_add\030\003 \001(\010" +
+      "\022\022\n\ncan_invoke\030\004 \001(\010\022\022\n\ncan_remove\030\005 \001(\010" +
+      "\022\021\n\tfull_name\030\006 \001(\t\0221\n\026invoke_accessor_m" +
+      "ethod\030\007 \001(\0132\021.MethodDefinition\022\014\n\004name\030\010" +
+      " \001(\t\0221\n\026remove_accessor_method\030\t \001(\0132\021.M" +
+      "ethodDefinition\022\020\n\010pe_token\030\n \001(\005*\206\001\n\rAc" +
+      "cessibility\022\010\n\004NONE\020\000\022\013\n\007PRIVATE\020\001\022\n\n\006PU" +
+      "BLIC\020\002\022\014\n\010INTERNAL\020\003\022\r\n\tPROTECTED\020\004\022\032\n\026P" +
+      "ROTECTED_AND_INTERNAL\020\005\022\031\n\025PROTECTED_OR_" +
+      "INTERNAL\020\006*\376\001\n\006IlType\022\020\n\014type_unknown\020\000\022" +
+      "\017\n\013type_string\020\001\022\016\n\ntype_int32\020\002\022\016\n\ntype" +
+      "_int64\020\003\022\017\n\013type_uint32\020\004\022\017\n\013type_uint64" +
+      "\020\005\022\016\n\ntype_float\020\006\022\017\n\013type_double\020\007\022\r\n\tt" +
+      "ype_bool\020\010\022\r\n\ttype_byte\020\t\022\016\n\ntype_sbyte\020" +
+      "\n\022\017\n\013type_uint16\020\013\022\016\n\ntype_int16\020\014\022\r\n\tty" +
+      "pe_char\020\r\022\020\n\014type_decimal\020\016*\366\002\n\013TypeKind" +
+      "Def\022\013\n\007NO_TYPE\020\000\022\t\n\005OTHER\020\001\022\t\n\005CLASS\020\002\022\r" +
+      "\n\tINTERFACE\020\003\022\n\n\006STRUCT\020\004\022\014\n\010DELEGATE\020\005\022" +
+      "\010\n\004ENUM\020\006\022\010\n\004VOID\020\007\022\013\n\007UNKNOWN\020\010\022\010\n\004NULL" +
+      "\020\t\022\r\n\tNONE_TYPE\020\n\022\013\n\007DYNAMIC\020\013\022\024\n\020UNBOUN" +
+      "D_TYPE_ARG\020\014\022\022\n\016TYPE_PARAMETER\020\r\022\t\n\005ARRA" +
+      "Y\020\016\022\013\n\007POINTER\020\017\022\n\n\006BY_REF\020\020\022\020\n\014INTERSEC" +
+      "TION\020\021\022\014\n\010ARG_LIST\020\022\022\t\n\005TUPLE\020\023\022\013\n\007MOD_O" +
+      "PT\020\024\022\013\n\007MOD_REQ\020\025\022\t\n\005N_INT\020\026\022\n\n\006N_UINT\020\027" +
+      "\022\024\n\020FUNCTION_POINTER\020\030\022\024\n\020BY_REF_AND_ARR" +
+      "AY\020\031BS\n\021soot.dotnet.protoB\025ProtoAssembly" +
+      "AllTypes\252\002&Soot.Dotnet.Decompiler.Models" +
+      ".Protobufb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -20769,13 +21138,13 @@ public final class ProtoAssemblyAllTypes extends com.google.protobuf.GeneratedFi
     internal_static_AssemblyAllTypes_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_AssemblyAllTypes_descriptor,
-        new java.lang.String[] { "ListOfTypes", "AllReferencedModuleTypes", });
+        new java.lang.String[] { "ListOfTypes", "AllReferencedModuleTypes", "Error", });
     internal_static_TypeDefinition_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_TypeDefinition_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_TypeDefinition_descriptor,
-        new java.lang.String[] { "Accessibility", "Fullname", "Namespace", "IsAbstract", "IsReadOnly", "IsSealed", "IsStatic", "DeclaringOuterClass", "DirectBaseTypes", "TypeKind", "Methods", "Fields", "Properties", "NestedTypes", "Attributes", "GenericTypeArguments", "ArrayDimensions", "Events", "PeToken", });
+        new java.lang.String[] { "Error", "Accessibility", "Fullname", "Namespace", "IsAbstract", "IsReadOnly", "IsSealed", "IsStatic", "DeclaringOuterClass", "DirectBaseTypes", "TypeKind", "Methods", "Fields", "Properties", "NestedTypes", "Attributes", "GenericTypeArguments", "ArrayDimensions", "Events", "PeToken", });
     internal_static_MethodDefinition_descriptor =
       getDescriptor().getMessageType(2);
     internal_static_MethodDefinition_fieldAccessorTable = new

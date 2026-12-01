@@ -361,20 +361,14 @@ public class DotnetMethod extends AbstractDotnetMember {
   }
 
   /**
-   * Process Name Mangling to achieve a unique name in the declared class Convert method name to a unique method name if it
-   * has generics or call-by-ref as parameters
+   * Name to register the method under. Overloads are distinguished by the PE token, which is passed to the decompiler
+   * separately (see {@link soot.dotnet.AssemblyFile#getMethodBody}), so the plain name is used. Mangling the name with
+   * the token, as done earlier, would make names in library code less readable.
    *
-   * @return unique name
+   * @return the method name
    */
   public String getUniqueName() {
-    // For now, use the actual name. Having random name portions e.g. in library code isn't a good idea.
     return getName();
-    /*
-     * if (!(hasGenericParameters() || hasCallByRefParameters() || hasCilPrimitiveParameters()) || isConstructor()) { return
-     * getName(); }
-     * 
-     * return getName() + "[[" + protoMethod.getPeToken() + "]]";
-     */
   }
 
   // --- static methods ---

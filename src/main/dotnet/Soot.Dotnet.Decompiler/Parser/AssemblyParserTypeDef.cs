@@ -22,6 +22,7 @@
 
 using System;
 using System.Linq;
+using System.Reflection.Metadata;
 using Google.Protobuf;
 using ICSharpCode.Decompiler.TypeSystem;
 using Soot.Dotnet.Decompiler.Helper;
@@ -66,15 +67,14 @@ namespace Soot.Dotnet.Decompiler.Parser
                 }
                 // TODO add support for multi assembly with .netmodule files, after editing ILSpy API
 
-                // add all referenced types
-                // TODO replace loop with sth like ICSharpCode.ILSpy.Metadata.TypeRefTableTreeNode or System.Reflection.Metadata.MetadataReader.GetTypeReference()
-                foreach (var module in Decompiler.TypeSystem.Modules)
-                foreach (var typeDefinition in module.TypeDefinitions)
+                // Add the types this module references. Reading the TypeRef table is enough and much cheaper than
+                // walking the definitions of every loaded module: the references are exactly the ones the assembly
+                // needs, while the definition tables of all referenced assemblies contain everything they declare.
+                MetadataReader metadata = Decompiler.TypeSystem.MainModule.MetadataFile.Metadata;
+                foreach (TypeReferenceHandle handle in metadata.TypeReferences)
                 {
-                    if (typeDefinition.Name.Equals("<Module>"))
-                        continue;
                     aacMessage.AllReferencedModuleTypes.Add(
-                        DefinitionUtils.ConvertCilToJvmNaming(DefinitionUtils.GetTypeFullname(typeDefinition)));
+                        DefinitionUtils.ConvertCilToJvmNaming(GetTypeReferenceName(metadata, handle)));
                 }
 
                 var protoArray = aacMessage.ToByteArray();
@@ -86,6 +86,20 @@ namespace Soot.Dotnet.Decompiler.Parser
             }
 
             return returnValue;
+        }
+
+        /// <summary>
+        ///     Fully qualified name of a type reference, with nested types separated by `+`. Nested types are
+        ///     stored as a separate TypeRef row without a namespace, linked through the resolution scope.
+        /// </summary>
+        private static string GetTypeReferenceName(MetadataReader metadata, TypeReferenceHandle handle)
+        {
+            TypeReference typeReference = metadata.GetTypeReference(handle);
+            string name = metadata.GetString(typeReference.Name);
+            if (typeReference.ResolutionScope.Kind == HandleKind.TypeReference)
+                return GetTypeReferenceName(metadata, (TypeReferenceHandle)typeReference.ResolutionScope) + "+" + name;
+            string @namespace = metadata.GetString(typeReference.Namespace);
+            return @namespace.Length == 0 ? name : @namespace + "." + name;
         }
 
         private ITypeDefinition GetType(string typeReflectionName)

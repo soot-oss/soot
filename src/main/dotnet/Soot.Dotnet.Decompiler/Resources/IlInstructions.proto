@@ -13,6 +13,8 @@ import "AssemblyAllTypes.proto";
 message IlFunctionMsg {
   IlBlockContainerMsg body = 1;
   repeated IlVariableMsg variables = 2;
+  // Set when the body could not be produced; the body is empty then.
+  string error = 3;
 }
 
 message IlBlockContainerMsg {

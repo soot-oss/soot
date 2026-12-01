@@ -59,14 +59,17 @@ namespace Soot.Dotnet.Decompiler.Parser
             catch (MethodBodyNotExistException e)
             {
                 Logger.Warn(e.Message);
+                return ErrorBody(e);
             }
             catch (MemberNotExistException e)
             {
                 Logger.Warn(e.Message);
+                return ErrorBody(e);
             }
             catch (Exception e)
             {
                 Logger.Error(e);
+                return ErrorBody(e);
             }
 
             return returnValue;

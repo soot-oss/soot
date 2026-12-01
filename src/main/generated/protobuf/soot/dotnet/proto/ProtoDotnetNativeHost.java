@@ -366,18 +366,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
         getMethodNameBytes();
 
     /**
-     * <code>string method_name_suffix = 11;</code>
-     * @return The methodNameSuffix.
-     */
-    java.lang.String getMethodNameSuffix();
-    /**
-     * <code>string method_name_suffix = 11;</code>
-     * @return The bytes for methodNameSuffix.
-     */
-    com.google.protobuf.ByteString
-        getMethodNameSuffixBytes();
-
-    /**
      * <code>int32 method_pe_token = 12;</code>
      * @return The methodPeToken.
      */
@@ -456,7 +444,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
       assemblyFileAbsolutePath_ = "";
       typeReflectionName_ = "";
       methodName_ = "";
-      methodNameSuffix_ = "";
       propertyName_ = "";
       eventName_ = "";
       eventAccessorType_ = 0;
@@ -609,45 +596,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
         methodName_ = b;
-        return b;
-      } else {
-        return (com.google.protobuf.ByteString) ref;
-      }
-    }
-
-    public static final int METHOD_NAME_SUFFIX_FIELD_NUMBER = 11;
-    @SuppressWarnings("serial")
-    private volatile java.lang.Object methodNameSuffix_ = "";
-    /**
-     * <code>string method_name_suffix = 11;</code>
-     * @return The methodNameSuffix.
-     */
-    @java.lang.Override
-    public java.lang.String getMethodNameSuffix() {
-      java.lang.Object ref = methodNameSuffix_;
-      if (ref instanceof java.lang.String) {
-        return (java.lang.String) ref;
-      } else {
-        com.google.protobuf.ByteString bs = 
-            (com.google.protobuf.ByteString) ref;
-        java.lang.String s = bs.toStringUtf8();
-        methodNameSuffix_ = s;
-        return s;
-      }
-    }
-    /**
-     * <code>string method_name_suffix = 11;</code>
-     * @return The bytes for methodNameSuffix.
-     */
-    @java.lang.Override
-    public com.google.protobuf.ByteString
-        getMethodNameSuffixBytes() {
-      java.lang.Object ref = methodNameSuffix_;
-      if (ref instanceof java.lang.String) {
-        com.google.protobuf.ByteString b = 
-            com.google.protobuf.ByteString.copyFromUtf8(
-                (java.lang.String) ref);
-        methodNameSuffix_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -824,9 +772,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
       if (debugMode_ != false) {
         output.writeBool(10, debugMode_);
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(methodNameSuffix_)) {
-        com.google.protobuf.GeneratedMessage.writeString(output, 11, methodNameSuffix_);
-      }
       if (methodPeToken_ != 0) {
         output.writeInt32(12, methodPeToken_);
       }
@@ -865,9 +810,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
         size += com.google.protobuf.CodedOutputStream
           .computeBoolSize(10, debugMode_);
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(methodNameSuffix_)) {
-        size += com.google.protobuf.GeneratedMessage.computeStringSize(11, methodNameSuffix_);
-      }
       if (methodPeToken_ != 0) {
         size += com.google.protobuf.CodedOutputStream
           .computeInt32Size(12, methodPeToken_);
@@ -903,8 +845,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
           .equals(other.getTypeReflectionName())) return false;
       if (!getMethodName()
           .equals(other.getMethodName())) return false;
-      if (!getMethodNameSuffix()
-          .equals(other.getMethodNameSuffix())) return false;
       if (getMethodPeToken()
           != other.getMethodPeToken()) return false;
       if (!getPropertyName()
@@ -935,8 +875,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
       hash = (53 * hash) + getTypeReflectionName().hashCode();
       hash = (37 * hash) + METHOD_NAME_FIELD_NUMBER;
       hash = (53 * hash) + getMethodName().hashCode();
-      hash = (37 * hash) + METHOD_NAME_SUFFIX_FIELD_NUMBER;
-      hash = (53 * hash) + getMethodNameSuffix().hashCode();
       hash = (37 * hash) + METHOD_PE_TOKEN_FIELD_NUMBER;
       hash = (53 * hash) + getMethodPeToken();
       hash = (37 * hash) + PROPERTY_NAME_FIELD_NUMBER;
@@ -1086,7 +1024,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
         assemblyFileAbsolutePath_ = "";
         typeReflectionName_ = "";
         methodName_ = "";
-        methodNameSuffix_ = "";
         methodPeToken_ = 0;
         propertyName_ = "";
         propertyIsSetter_ = false;
@@ -1139,24 +1076,21 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
           result.methodName_ = methodName_;
         }
         if (((from_bitField0_ & 0x00000010) != 0)) {
-          result.methodNameSuffix_ = methodNameSuffix_;
-        }
-        if (((from_bitField0_ & 0x00000020) != 0)) {
           result.methodPeToken_ = methodPeToken_;
         }
-        if (((from_bitField0_ & 0x00000040) != 0)) {
+        if (((from_bitField0_ & 0x00000020) != 0)) {
           result.propertyName_ = propertyName_;
         }
-        if (((from_bitField0_ & 0x00000080) != 0)) {
+        if (((from_bitField0_ & 0x00000040) != 0)) {
           result.propertyIsSetter_ = propertyIsSetter_;
         }
-        if (((from_bitField0_ & 0x00000100) != 0)) {
+        if (((from_bitField0_ & 0x00000080) != 0)) {
           result.eventName_ = eventName_;
         }
-        if (((from_bitField0_ & 0x00000200) != 0)) {
+        if (((from_bitField0_ & 0x00000100) != 0)) {
           result.eventAccessorType_ = eventAccessorType_;
         }
-        if (((from_bitField0_ & 0x00000400) != 0)) {
+        if (((from_bitField0_ & 0x00000200) != 0)) {
           result.debugMode_ = debugMode_;
         }
       }
@@ -1191,17 +1125,12 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
           bitField0_ |= 0x00000008;
           onChanged();
         }
-        if (!other.getMethodNameSuffix().isEmpty()) {
-          methodNameSuffix_ = other.methodNameSuffix_;
-          bitField0_ |= 0x00000010;
-          onChanged();
-        }
         if (other.getMethodPeToken() != 0) {
           setMethodPeToken(other.getMethodPeToken());
         }
         if (!other.getPropertyName().isEmpty()) {
           propertyName_ = other.propertyName_;
-          bitField0_ |= 0x00000040;
+          bitField0_ |= 0x00000020;
           onChanged();
         }
         if (other.getPropertyIsSetter() != false) {
@@ -1209,7 +1138,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
         }
         if (!other.getEventName().isEmpty()) {
           eventName_ = other.eventName_;
-          bitField0_ |= 0x00000100;
+          bitField0_ |= 0x00000080;
           onChanged();
         }
         if (other.eventAccessorType_ != 0) {
@@ -1264,37 +1193,32 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
               } // case 34
               case 50: {
                 propertyName_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000040;
+                bitField0_ |= 0x00000020;
                 break;
               } // case 50
               case 56: {
                 propertyIsSetter_ = input.readBool();
-                bitField0_ |= 0x00000080;
+                bitField0_ |= 0x00000040;
                 break;
               } // case 56
               case 66: {
                 eventName_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000100;
+                bitField0_ |= 0x00000080;
                 break;
               } // case 66
               case 72: {
                 eventAccessorType_ = input.readEnum();
-                bitField0_ |= 0x00000200;
+                bitField0_ |= 0x00000100;
                 break;
               } // case 72
               case 80: {
                 debugMode_ = input.readBool();
-                bitField0_ |= 0x00000400;
+                bitField0_ |= 0x00000200;
                 break;
               } // case 80
-              case 90: {
-                methodNameSuffix_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000010;
-                break;
-              } // case 90
               case 96: {
                 methodPeToken_ = input.readInt32();
-                bitField0_ |= 0x00000020;
+                bitField0_ |= 0x00000010;
                 break;
               } // case 96
               default: {
@@ -1582,78 +1506,6 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
         return this;
       }
 
-      private java.lang.Object methodNameSuffix_ = "";
-      /**
-       * <code>string method_name_suffix = 11;</code>
-       * @return The methodNameSuffix.
-       */
-      public java.lang.String getMethodNameSuffix() {
-        java.lang.Object ref = methodNameSuffix_;
-        if (!(ref instanceof java.lang.String)) {
-          com.google.protobuf.ByteString bs =
-              (com.google.protobuf.ByteString) ref;
-          java.lang.String s = bs.toStringUtf8();
-          methodNameSuffix_ = s;
-          return s;
-        } else {
-          return (java.lang.String) ref;
-        }
-      }
-      /**
-       * <code>string method_name_suffix = 11;</code>
-       * @return The bytes for methodNameSuffix.
-       */
-      public com.google.protobuf.ByteString
-          getMethodNameSuffixBytes() {
-        java.lang.Object ref = methodNameSuffix_;
-        if (ref instanceof String) {
-          com.google.protobuf.ByteString b = 
-              com.google.protobuf.ByteString.copyFromUtf8(
-                  (java.lang.String) ref);
-          methodNameSuffix_ = b;
-          return b;
-        } else {
-          return (com.google.protobuf.ByteString) ref;
-        }
-      }
-      /**
-       * <code>string method_name_suffix = 11;</code>
-       * @param value The methodNameSuffix to set.
-       * @return This builder for chaining.
-       */
-      public Builder setMethodNameSuffix(
-          java.lang.String value) {
-        java.util.Objects.requireNonNull(value);
-        methodNameSuffix_ = value;
-        bitField0_ |= 0x00000010;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>string method_name_suffix = 11;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearMethodNameSuffix() {
-        methodNameSuffix_ = getDefaultInstance().getMethodNameSuffix();
-        bitField0_ = (bitField0_ & ~0x00000010);
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>string method_name_suffix = 11;</code>
-       * @param value The bytes for methodNameSuffix to set.
-       * @return This builder for chaining.
-       */
-      public Builder setMethodNameSuffixBytes(
-          com.google.protobuf.ByteString value) {
-        java.util.Objects.requireNonNull(value);
-        checkByteStringIsUtf8(value);
-        methodNameSuffix_ = value;
-        bitField0_ |= 0x00000010;
-        onChanged();
-        return this;
-      }
-
       private int methodPeToken_ ;
       /**
        * <code>int32 method_pe_token = 12;</code>
@@ -1671,7 +1523,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
       public Builder setMethodPeToken(int value) {
 
         methodPeToken_ = value;
-        bitField0_ |= 0x00000020;
+        bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
@@ -1680,7 +1532,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearMethodPeToken() {
-        bitField0_ = (bitField0_ & ~0x00000020);
+        bitField0_ = (bitField0_ & ~0x00000010);
         methodPeToken_ = 0;
         onChanged();
         return this;
@@ -1729,7 +1581,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
         propertyName_ = value;
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000020;
         onChanged();
         return this;
       }
@@ -1739,7 +1591,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
        */
       public Builder clearPropertyName() {
         propertyName_ = getDefaultInstance().getPropertyName();
-        bitField0_ = (bitField0_ & ~0x00000040);
+        bitField0_ = (bitField0_ & ~0x00000020);
         onChanged();
         return this;
       }
@@ -1753,7 +1605,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
         propertyName_ = value;
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000020;
         onChanged();
         return this;
       }
@@ -1775,7 +1627,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
       public Builder setPropertyIsSetter(boolean value) {
 
         propertyIsSetter_ = value;
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000040;
         onChanged();
         return this;
       }
@@ -1784,7 +1636,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearPropertyIsSetter() {
-        bitField0_ = (bitField0_ & ~0x00000080);
+        bitField0_ = (bitField0_ & ~0x00000040);
         propertyIsSetter_ = false;
         onChanged();
         return this;
@@ -1833,7 +1685,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
         eventName_ = value;
-        bitField0_ |= 0x00000100;
+        bitField0_ |= 0x00000080;
         onChanged();
         return this;
       }
@@ -1843,7 +1695,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
        */
       public Builder clearEventName() {
         eventName_ = getDefaultInstance().getEventName();
-        bitField0_ = (bitField0_ & ~0x00000100);
+        bitField0_ = (bitField0_ & ~0x00000080);
         onChanged();
         return this;
       }
@@ -1857,7 +1709,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
         eventName_ = value;
-        bitField0_ |= 0x00000100;
+        bitField0_ |= 0x00000080;
         onChanged();
         return this;
       }
@@ -1877,7 +1729,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
        */
       public Builder setEventAccessorTypeValue(int value) {
         eventAccessorType_ = value;
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000100;
         onChanged();
         return this;
       }
@@ -1898,7 +1750,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
        */
       public Builder setEventAccessorType(soot.dotnet.proto.ProtoDotnetNativeHost.EventAccessorType value) {
         java.util.Objects.requireNonNull(value);
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000100;
         eventAccessorType_ = value.getNumber();
         onChanged();
         return this;
@@ -1908,7 +1760,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearEventAccessorType() {
-        bitField0_ = (bitField0_ & ~0x00000200);
+        bitField0_ = (bitField0_ & ~0x00000100);
         eventAccessorType_ = 0;
         onChanged();
         return this;
@@ -1931,7 +1783,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
       public Builder setDebugMode(boolean value) {
 
         debugMode_ = value;
-        bitField0_ |= 0x00000400;
+        bitField0_ |= 0x00000200;
         onChanged();
         return this;
       }
@@ -1940,7 +1792,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
        * @return This builder for chaining.
        */
       public Builder clearDebugMode() {
-        bitField0_ = (bitField0_ & ~0x00000400);
+        bitField0_ = (bitField0_ & ~0x00000200);
         debugMode_ = false;
         onChanged();
         return this;
@@ -2011,25 +1863,24 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\026DotnetNativeHost.proto\"\337\002\n\021AnalyzerPar" +
+      "\n\026DotnetNativeHost.proto\"\303\002\n\021AnalyzerPar" +
       "amsMsg\0221\n\024analyzer_method_call\030\001 \001(\0162\023.A" +
       "nalyzerMethodCall\022#\n\033assembly_file_absol" +
       "ute_path\030\002 \001(\t\022\034\n\024type_reflection_name\030\003" +
-      " \001(\t\022\023\n\013method_name\030\004 \001(\t\022\032\n\022method_name" +
-      "_suffix\030\013 \001(\t\022\027\n\017method_pe_token\030\014 \001(\005\022\025" +
-      "\n\rproperty_name\030\006 \001(\t\022\032\n\022property_is_set" +
-      "ter\030\007 \001(\010\022\022\n\nevent_name\030\010 \001(\t\022/\n\023event_a" +
-      "ccessor_type\030\t \001(\0162\022.EventAccessorType\022\022" +
-      "\n\ndebug_mode\030\n \001(\010*\232\001\n\022AnalyzerMethodCal" +
-      "l\022\013\n\007NO_CALL\020\000\022\021\n\rGET_ALL_TYPES\020\001\022\023\n\017GET" +
-      "_METHOD_BODY\020\002\022\037\n\033GET_METHOD_BODY_OF_PRO" +
-      "PERTY\020\003\022\034\n\030GET_METHOD_BODY_OF_EVENT\020\004\022\020\n" +
-      "\014GET_TYPE_DEF\020\005*d\n\021EventAccessorType\022\023\n\017" +
-      "NO_EVENT_METHOD\020\000\022\020\n\014ADD_ACCESSOR\020\001\022\023\n\017I" +
-      "NVOKE_ACCESSOR\020\002\022\023\n\017REMOVE_ACCESSOR\020\003BS\n" +
-      "\021soot.dotnet.protoB\025ProtoDotnetNativeHos" +
-      "t\252\002&Soot.Dotnet.Decompiler.Models.Protob" +
-      "ufb\006proto3"
+      " \001(\t\022\023\n\013method_name\030\004 \001(\t\022\027\n\017method_pe_t" +
+      "oken\030\014 \001(\005\022\025\n\rproperty_name\030\006 \001(\t\022\032\n\022pro" +
+      "perty_is_setter\030\007 \001(\010\022\022\n\nevent_name\030\010 \001(" +
+      "\t\022/\n\023event_accessor_type\030\t \001(\0162\022.EventAc" +
+      "cessorType\022\022\n\ndebug_mode\030\n \001(\010*\232\001\n\022Analy" +
+      "zerMethodCall\022\013\n\007NO_CALL\020\000\022\021\n\rGET_ALL_TY" +
+      "PES\020\001\022\023\n\017GET_METHOD_BODY\020\002\022\037\n\033GET_METHOD" +
+      "_BODY_OF_PROPERTY\020\003\022\034\n\030GET_METHOD_BODY_O" +
+      "F_EVENT\020\004\022\020\n\014GET_TYPE_DEF\020\005*d\n\021EventAcce" +
+      "ssorType\022\023\n\017NO_EVENT_METHOD\020\000\022\020\n\014ADD_ACC" +
+      "ESSOR\020\001\022\023\n\017INVOKE_ACCESSOR\020\002\022\023\n\017REMOVE_A" +
+      "CCESSOR\020\003BS\n\021soot.dotnet.protoB\025ProtoDot" +
+      "netNativeHost\252\002&Soot.Dotnet.Decompiler.M" +
+      "odels.Protobufb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -2040,7 +1891,7 @@ public final class ProtoDotnetNativeHost extends com.google.protobuf.GeneratedFi
     internal_static_AnalyzerParamsMsg_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_AnalyzerParamsMsg_descriptor,
-        new java.lang.String[] { "AnalyzerMethodCall", "AssemblyFileAbsolutePath", "TypeReflectionName", "MethodName", "MethodNameSuffix", "MethodPeToken", "PropertyName", "PropertyIsSetter", "EventName", "EventAccessorType", "DebugMode", });
+        new java.lang.String[] { "AnalyzerMethodCall", "AssemblyFileAbsolutePath", "TypeReflectionName", "MethodName", "MethodPeToken", "PropertyName", "PropertyIsSetter", "EventName", "EventAccessorType", "DebugMode", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

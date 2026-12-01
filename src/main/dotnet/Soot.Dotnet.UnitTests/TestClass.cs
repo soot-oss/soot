@@ -299,13 +299,11 @@ namespace Soot.Dotnet.UnitTests
             protoParamArr.SetArray(protoParams.ToByteArray());
             
             var m = AssemblyProvider.GetAssemblyContent(protoParamArr);
+            Assert.True(m.Length != 0);
+
             var msg = new IlFunctionMsg();
-            if (m.Length != 0)
-            {
-                msg.MergeFrom(m.GetArray());
-            }
-            else
-                throw new Exception("Methode message not parsed correctly!"); //TODO is there any chance to get error from logging class
+            msg.MergeFrom(m.GetArray());
+            Assert.True(msg.Error.Length == 0);
         }
     }
     

@@ -11,7 +11,6 @@ This directory contains the .NET part of Soot's `soot.dotnet` frontend:
 - `Soot.Dotnet.Decompiler` — managed library (C#) on top of the ILSpy decompiler. It answers protobuf requests.
 - `Soot.Dotnet.NativeHost` — JNI bridge (C++) that hosts the .NET runtime and forwards calls to the managed library.
 - `Soot.Dotnet.TestSnippets` / `Soot.Dotnet.UnitTests` — input assemblies and unit tests directly for the decompiler.
-- `Soot.Dotnet.TestConsole` — manual debugging harness.
 
 The Maven build publishes the decompiler, builds the NativeHost and packages everything into Soot's jar under
 `soot/dotnet/wrapper`. At runtime Soot extracts the bundled wrapper to a temporary directory, so no wrapper path has

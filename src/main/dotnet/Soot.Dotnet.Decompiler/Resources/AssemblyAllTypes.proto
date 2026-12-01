@@ -12,6 +12,8 @@ option csharp_namespace = "Soot.Dotnet.Decompiler.Models.Protobuf";
 message AssemblyAllTypes {
   repeated TypeDefinition list_of_types = 1;
   repeated string all_referenced_module_types = 2;
+  // Set when the assembly could not be read; the lists are empty then.
+  string error = 3;
 }
 
 enum Accessibility {
@@ -72,6 +74,8 @@ enum TypeKindDef {
 }
 
 message TypeDefinition {
+  // Set when the type definition could not be produced; the definition is empty then.
+  string error = 100;
   Accessibility accessibility = 1;
   string fullname = 2;
   string namespace = 3;

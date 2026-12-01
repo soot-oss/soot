@@ -24,27 +24,26 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
     static DotnetNativeHostReflection() {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
-            "ChZEb3RuZXROYXRpdmVIb3N0LnByb3RvIt8CChFBbmFseXplclBhcmFtc01z",
+            "ChZEb3RuZXROYXRpdmVIb3N0LnByb3RvIsMCChFBbmFseXplclBhcmFtc01z",
             "ZxIxChRhbmFseXplcl9tZXRob2RfY2FsbBgBIAEoDjITLkFuYWx5emVyTWV0",
             "aG9kQ2FsbBIjChthc3NlbWJseV9maWxlX2Fic29sdXRlX3BhdGgYAiABKAkS",
             "HAoUdHlwZV9yZWZsZWN0aW9uX25hbWUYAyABKAkSEwoLbWV0aG9kX25hbWUY",
-            "BCABKAkSGgoSbWV0aG9kX25hbWVfc3VmZml4GAsgASgJEhcKD21ldGhvZF9w",
-            "ZV90b2tlbhgMIAEoBRIVCg1wcm9wZXJ0eV9uYW1lGAYgASgJEhoKEnByb3Bl",
-            "cnR5X2lzX3NldHRlchgHIAEoCBISCgpldmVudF9uYW1lGAggASgJEi8KE2V2",
-            "ZW50X2FjY2Vzc29yX3R5cGUYCSABKA4yEi5FdmVudEFjY2Vzc29yVHlwZRIS",
-            "CgpkZWJ1Z19tb2RlGAogASgIKpoBChJBbmFseXplck1ldGhvZENhbGwSCwoH",
-            "Tk9fQ0FMTBAAEhEKDUdFVF9BTExfVFlQRVMQARITCg9HRVRfTUVUSE9EX0JP",
-            "RFkQAhIfChtHRVRfTUVUSE9EX0JPRFlfT0ZfUFJPUEVSVFkQAxIcChhHRVRf",
-            "TUVUSE9EX0JPRFlfT0ZfRVZFTlQQBBIQCgxHRVRfVFlQRV9ERUYQBSpkChFF",
-            "dmVudEFjY2Vzc29yVHlwZRITCg9OT19FVkVOVF9NRVRIT0QQABIQCgxBRERf",
-            "QUNDRVNTT1IQARITCg9JTlZPS0VfQUNDRVNTT1IQAhITCg9SRU1PVkVfQUND",
-            "RVNTT1IQA0JTChFzb290LmRvdG5ldC5wcm90b0IVUHJvdG9Eb3RuZXROYXRp",
-            "dmVIb3N0qgImU29vdC5Eb3RuZXQuRGVjb21waWxlci5Nb2RlbHMuUHJvdG9i",
-            "dWZiBnByb3RvMw=="));
+            "BCABKAkSFwoPbWV0aG9kX3BlX3Rva2VuGAwgASgFEhUKDXByb3BlcnR5X25h",
+            "bWUYBiABKAkSGgoScHJvcGVydHlfaXNfc2V0dGVyGAcgASgIEhIKCmV2ZW50",
+            "X25hbWUYCCABKAkSLwoTZXZlbnRfYWNjZXNzb3JfdHlwZRgJIAEoDjISLkV2",
+            "ZW50QWNjZXNzb3JUeXBlEhIKCmRlYnVnX21vZGUYCiABKAgqmgEKEkFuYWx5",
+            "emVyTWV0aG9kQ2FsbBILCgdOT19DQUxMEAASEQoNR0VUX0FMTF9UWVBFUxAB",
+            "EhMKD0dFVF9NRVRIT0RfQk9EWRACEh8KG0dFVF9NRVRIT0RfQk9EWV9PRl9Q",
+            "Uk9QRVJUWRADEhwKGEdFVF9NRVRIT0RfQk9EWV9PRl9FVkVOVBAEEhAKDEdF",
+            "VF9UWVBFX0RFRhAFKmQKEUV2ZW50QWNjZXNzb3JUeXBlEhMKD05PX0VWRU5U",
+            "X01FVEhPRBAAEhAKDEFERF9BQ0NFU1NPUhABEhMKD0lOVk9LRV9BQ0NFU1NP",
+            "UhACEhMKD1JFTU9WRV9BQ0NFU1NPUhADQlMKEXNvb3QuZG90bmV0LnByb3Rv",
+            "QhVQcm90b0RvdG5ldE5hdGl2ZUhvc3SqAiZTb290LkRvdG5ldC5EZWNvbXBp",
+            "bGVyLk1vZGVscy5Qcm90b2J1ZmIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Soot.Dotnet.Decompiler.Models.Protobuf.AnalyzerMethodCall), typeof(global::Soot.Dotnet.Decompiler.Models.Protobuf.EventAccessorType), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Soot.Dotnet.Decompiler.Models.Protobuf.AnalyzerParamsMsg), global::Soot.Dotnet.Decompiler.Models.Protobuf.AnalyzerParamsMsg.Parser, new[]{ "AnalyzerMethodCall", "AssemblyFileAbsolutePath", "TypeReflectionName", "MethodName", "MethodNameSuffix", "MethodPeToken", "PropertyName", "PropertyIsSetter", "EventName", "EventAccessorType", "DebugMode" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Soot.Dotnet.Decompiler.Models.Protobuf.AnalyzerParamsMsg), global::Soot.Dotnet.Decompiler.Models.Protobuf.AnalyzerParamsMsg.Parser, new[]{ "AnalyzerMethodCall", "AssemblyFileAbsolutePath", "TypeReflectionName", "MethodName", "MethodPeToken", "PropertyName", "PropertyIsSetter", "EventName", "EventAccessorType", "DebugMode" }, null, null, null, null)
           }));
     }
     #endregion
@@ -109,7 +108,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
       assemblyFileAbsolutePath_ = other.assemblyFileAbsolutePath_;
       typeReflectionName_ = other.typeReflectionName_;
       methodName_ = other.methodName_;
-      methodNameSuffix_ = other.methodNameSuffix_;
       methodPeToken_ = other.methodPeToken_;
       propertyName_ = other.propertyName_;
       propertyIsSetter_ = other.propertyIsSetter_;
@@ -170,18 +168,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
       get { return methodName_; }
       set {
         methodName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
-      }
-    }
-
-    /// <summary>Field number for the "method_name_suffix" field.</summary>
-    public const int MethodNameSuffixFieldNumber = 11;
-    private string methodNameSuffix_ = "";
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public string MethodNameSuffix {
-      get { return methodNameSuffix_; }
-      set {
-        methodNameSuffix_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
       }
     }
 
@@ -276,7 +262,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
       if (AssemblyFileAbsolutePath != other.AssemblyFileAbsolutePath) return false;
       if (TypeReflectionName != other.TypeReflectionName) return false;
       if (MethodName != other.MethodName) return false;
-      if (MethodNameSuffix != other.MethodNameSuffix) return false;
       if (MethodPeToken != other.MethodPeToken) return false;
       if (PropertyName != other.PropertyName) return false;
       if (PropertyIsSetter != other.PropertyIsSetter) return false;
@@ -294,7 +279,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
       if (AssemblyFileAbsolutePath.Length != 0) hash ^= AssemblyFileAbsolutePath.GetHashCode();
       if (TypeReflectionName.Length != 0) hash ^= TypeReflectionName.GetHashCode();
       if (MethodName.Length != 0) hash ^= MethodName.GetHashCode();
-      if (MethodNameSuffix.Length != 0) hash ^= MethodNameSuffix.GetHashCode();
       if (MethodPeToken != 0) hash ^= MethodPeToken.GetHashCode();
       if (PropertyName.Length != 0) hash ^= PropertyName.GetHashCode();
       if (PropertyIsSetter != false) hash ^= PropertyIsSetter.GetHashCode();
@@ -355,10 +339,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
         output.WriteRawTag(80);
         output.WriteBool(DebugMode);
       }
-      if (MethodNameSuffix.Length != 0) {
-        output.WriteRawTag(90);
-        output.WriteString(MethodNameSuffix);
-      }
       if (MethodPeToken != 0) {
         output.WriteRawTag(96);
         output.WriteInt32(MethodPeToken);
@@ -409,10 +389,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
         output.WriteRawTag(80);
         output.WriteBool(DebugMode);
       }
-      if (MethodNameSuffix.Length != 0) {
-        output.WriteRawTag(90);
-        output.WriteString(MethodNameSuffix);
-      }
       if (MethodPeToken != 0) {
         output.WriteRawTag(96);
         output.WriteInt32(MethodPeToken);
@@ -438,9 +414,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
       }
       if (MethodName.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(MethodName);
-      }
-      if (MethodNameSuffix.Length != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeStringSize(MethodNameSuffix);
       }
       if (MethodPeToken != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(MethodPeToken);
@@ -483,9 +456,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
       }
       if (other.MethodName.Length != 0) {
         MethodName = other.MethodName;
-      }
-      if (other.MethodNameSuffix.Length != 0) {
-        MethodNameSuffix = other.MethodNameSuffix;
       }
       if (other.MethodPeToken != 0) {
         MethodPeToken = other.MethodPeToken;
@@ -560,10 +530,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
             DebugMode = input.ReadBool();
             break;
           }
-          case 90: {
-            MethodNameSuffix = input.ReadString();
-            break;
-          }
           case 96: {
             MethodPeToken = input.ReadInt32();
             break;
@@ -621,10 +587,6 @@ namespace Soot.Dotnet.Decompiler.Models.Protobuf {
           }
           case 80: {
             DebugMode = input.ReadBool();
-            break;
-          }
-          case 90: {
-            MethodNameSuffix = input.ReadString();
             break;
           }
           case 96: {

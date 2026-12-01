@@ -13,7 +13,6 @@ message AnalyzerParamsMsg {
   string assembly_file_absolute_path = 2;
   string type_reflection_name = 3;
   string method_name = 4;
-  string method_name_suffix = 11;
   int32 method_pe_token = 12;
   string property_name = 6;
   bool property_is_setter = 7;

@@ -33,12 +33,11 @@ namespace Soot.Dotnet.Decompiler.Parser
 {
     public partial class AssemblyParser
     {
-        public CliByteArray GetMethodBody(string typeReflectionName,
-            string methodName, string methodNameSuffix, int peToken)
+        public CliByteArray GetMethodBody(string typeReflectionName, string methodName, int peToken)
         {
             methodName = DefinitionUtils.ConvertConstructorMethodName(methodName);
             var logger = Logger.WithProperty("TypeName", typeReflectionName)
-                .WithProperty("Method", methodName + methodNameSuffix);
+                .WithProperty("Method", methodName);
 
             var returnValue = new CliByteArray();
             try
@@ -49,9 +48,6 @@ namespace Soot.Dotnet.Decompiler.Parser
                 IMethod methodDefinition;
                 if (peToken != 0)
                     methodDefinition = GetMethodDefinition(declaringType, peToken, methodName);
-                else if (DefinitionUtils.GetPeTokenOfMethodSuffix(methodNameSuffix) != 0)
-                    methodDefinition = GetMethodDefinition(declaringType,
-                        DefinitionUtils.GetPeTokenOfMethodSuffix(methodNameSuffix), methodName);
                 else
                     throw new MemberNotExistException(MemberNotExistException.Member.Method, methodName, peToken,
                         declaringType.ReflectionName);
@@ -65,14 +61,17 @@ namespace Soot.Dotnet.Decompiler.Parser
             catch (MethodBodyNotExistException e)
             {
                 logger.Warn(e.Message);
+                return ErrorBody(e);
             }
             catch (SystemException e)
             {
                 logger.Error(e);
+                return ErrorBody(e);
             }
             catch (Exception e)
             {
                 logger.Error(e);
+                return ErrorBody(e);
             }
 
             return returnValue;

@@ -41,14 +41,21 @@ namespace Soot.Dotnet.Decompiler
     public static class AssemblyProvider
     {
         /// <summary>
-        ///     Stack size of the thread that runs the decompiler. The JVM threads calling into this library may have
-        ///     stacks that are too small for deeply nested CIL, and a managed stack overflow terminates the process.
-        ///     The stack is only reserved, pages are committed when used (~2 KiB per nesting level, i.e. this covers
-        ///     about 8 000 levels).
+        ///     Stack size of the thread that runs the decompiler.
+        ///     <para>
+        ///         ILSpy's IL reader and its instructions are recursive by design (one level per CIL nesting level),
+        ///         and so is Soot's own decompilation of it; there is no iterative API to switch to. A managed stack
+        ///         overflow cannot be caught, but it still has to be survivable because a deeply nested method must not
+        ///         take the whole JVM down. The JVM threads calling into this library cannot control their stack size
+        ///         from here (it is a JVM start-up option), so the work is moved to a dedicated thread whose stack is
+        ///         only reserved: pages are committed when used, about 2 KiB per nesting level, i.e. this covers
+        ///         roughly 8000 levels while the C# compiler already gives up at about 2000 levels of a single
+        ///         expression.
+        ///     </para>
         /// </summary>
         private const int DecompilerStackSize = 16 * 1024 * 1024;
 
-        private static readonly Thread DecompilerThread;
+        private static Thread DecompilerThread;
         private static readonly SemaphoreSlim WorkAvailable = new SemaphoreSlim(0);
         private static readonly SemaphoreSlim WorkFinished = new SemaphoreSlim(0);
         private static Func<CliByteArray> nextWork;
@@ -59,13 +66,6 @@ namespace Soot.Dotnet.Decompiler
         {
             // Init Logger, because cannot find nlog.config while running with Soot.Dotnet.NativeHost
             LoggerUtils.InitNlog();
-
-            DecompilerThread = new Thread(DecompilerLoop, DecompilerStackSize)
-            {
-                IsBackground = true,
-                Name = "soot-dotnet-decompiler"
-            };
-            DecompilerThread.Start();
         }
 
         /// <summary>
@@ -74,6 +74,7 @@ namespace Soot.Dotnet.Decompiler
         /// </summary>
         private static CliByteArray RunOnDecompilerThread(Func<CliByteArray> work)
         {
+            StartWorkerIfNeeded();
             nextWork = work;
             workError = null;
             workResult = default;
@@ -85,6 +86,21 @@ namespace Soot.Dotnet.Decompiler
             }
 
             return workResult;
+        }
+
+        private static void StartWorkerIfNeeded()
+        {
+            lock (WorkAvailable)
+            {
+                if (DecompilerThread != null)
+                    return;
+                DecompilerThread = new Thread(DecompilerLoop, DecompilerStackSize)
+                {
+                    IsBackground = true,
+                    Name = "soot-dotnet-decompiler"
+                };
+                DecompilerThread.Start();
+            }
         }
 
         private static void DecompilerLoop()
@@ -271,7 +287,7 @@ namespace Soot.Dotnet.Decompiler
                 return paramsMsg.AnalyzerMethodCall switch
                 {
                     AnalyzerMethodCall.GetMethodBody => assemblyParser.GetMethodBody(paramsMsg.TypeReflectionName,
-                        paramsMsg.MethodName, paramsMsg.MethodNameSuffix, paramsMsg.MethodPeToken),
+                        paramsMsg.MethodName, paramsMsg.MethodPeToken),
                     AnalyzerMethodCall.GetMethodBodyOfEvent => assemblyParser.GetMethodBodyOfEvent(
                         paramsMsg.TypeReflectionName, paramsMsg.EventName, paramsMsg.EventAccessorType),
                     AnalyzerMethodCall.GetMethodBodyOfProperty => assemblyParser.GetMethodBodyOfProperty(
@@ -284,9 +300,10 @@ namespace Soot.Dotnet.Decompiler
             }
             catch (Exception e)
             {
-                //TODO hier werden fehler nur geloggt und nicht abgefangen macht das so Sinn? --> Der Protobuff aufruffer kriegt nichts von dem Log mit und bekommt Leere Nachricht zurück!
+                // The exception cannot leave the reverse P/Invoke, so the failure is logged here and additionally sent
+                // to the caller: an empty result would silently look like a method without instructions.
                 logger.Error(e);
-                return new CliByteArray();
+                return CliByteArrayConverter.ErrorMsg(paramsMsg, e);
             }
         }
 

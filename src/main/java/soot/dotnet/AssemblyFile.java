@@ -47,7 +47,6 @@ import soot.dotnet.proto.ProtoDotnetNativeHost;
 import soot.dotnet.proto.ProtoIlInstructions;
 import soot.dotnet.util.LargeStackRunner;
 import soot.options.Options;
-import soot.toolkits.scalar.Pair;
 
 /**
  * Represents an Assembly File
@@ -143,6 +142,10 @@ public class AssemblyFile extends File {
       }
       ProtoAssemblyAllTypes.AssemblyAllTypes a = parse(protobufMessageBytes,
           ProtoAssemblyAllTypes.AssemblyAllTypes.parser());
+      if (!a.getError().isEmpty()) {
+        logger.error(MessageFormat.format("Could not read in {0}: {1}", getAssemblyFileName(), a.getError()));
+        return null;
+      }
       List<ProtoAssemblyAllTypes.TypeDefinition> allTypesList = a.getListOfTypesList();
       allTypeMap = new HashMap<>();
       for (TypeDefinition p : allTypesList) {
@@ -168,9 +171,7 @@ public class AssemblyFile extends File {
   public ProtoIlInstructions.IlFunctionMsg getMethodBody(String className, String method, int peToken) {
     ProtoDotnetNativeHost.AnalyzerParamsMsg.Builder analyzerParamsBuilder
         = createAnalyzerParamsBuilder(className, ProtoDotnetNativeHost.AnalyzerMethodCall.GET_METHOD_BODY);
-    Pair<String, String> methodNameSuffixPair = helperExtractMethodNameSuffix(method);
-    analyzerParamsBuilder.setMethodName(methodNameSuffixPair.getO1());
-    analyzerParamsBuilder.setMethodNameSuffix(methodNameSuffixPair.getO2());
+    analyzerParamsBuilder.setMethodName(method);
     analyzerParamsBuilder.setMethodPeToken(peToken);
     ProtoDotnetNativeHost.AnalyzerParamsMsg analyzerParamsMsg = analyzerParamsBuilder.build();
 
@@ -179,11 +180,9 @@ public class AssemblyFile extends File {
       synchronized (lockobj) {
         protoMsgBytes = nativeGetMethodBodyMsg(pathNativeHost, analyzerParamsMsg.toByteArray());
       }
-      return parse(protoMsgBytes, ProtoIlInstructions.IlFunctionMsg.parser());
+      return parseBody(protoMsgBytes, "method " + className + "." + method);
     } catch (Exception e) {
-      if (Options.v().verbose()) {
-        logger.warn("Exception while getting method body of method " + className + "." + method + ": " + e.getMessage());
-      }
+      logger.warn("Exception while getting method body of method " + className + "." + method + ": " + e.getMessage());
       return null;
     }
   }
@@ -209,17 +208,17 @@ public class AssemblyFile extends File {
     }
   }
 
-  private Pair<String, String> helperExtractMethodNameSuffix(String sootMethodName) {
-    // if name mangling, extract suffix (due to cil and java bytecode differences)
-    if (!(sootMethodName.contains("[[") && sootMethodName.contains("]]"))) {
-      return new Pair<>(sootMethodName, "");
+  /**
+   * Parses a method body response and reports a decompiler-side failure. Returns {@code null} in that case, so that
+   * the caller falls back to an empty body instead of silently using an instruction-less message.
+   */
+  private ProtoIlInstructions.IlFunctionMsg parseBody(byte[] protoMsgBytes, String what) throws IOException {
+    ProtoIlInstructions.IlFunctionMsg msg = parse(protoMsgBytes, ProtoIlInstructions.IlFunctionMsg.parser());
+    if (!msg.getError().isEmpty()) {
+      logger.warn("Could not decompile " + what + ": " + msg.getError());
+      return null;
     }
-
-    int startSuffix = sootMethodName.indexOf("[[");
-
-    String suffix = sootMethodName.substring(startSuffix);
-    String cilMethodName = sootMethodName.substring(0, startSuffix);
-    return new Pair<>(cilMethodName, suffix);
+    return msg;
   }
 
   /**
@@ -245,13 +244,10 @@ public class AssemblyFile extends File {
       synchronized (lockobj) {
         protoMsgBytes = nativeGetMethodBodyOfPropertyMsg(pathNativeHost, analyzerParamsMsg.toByteArray());
       }
-      return parse(protoMsgBytes, ProtoIlInstructions.IlFunctionMsg.parser());
+      return parseBody(protoMsgBytes, "property " + className + "." + propertyName);
     } catch (Exception e) {
-      if (Options.v().verbose()) {
-        logger.warn(
-            "Exception while getting method body of property " + className + "." + propertyName + ": " + e.getMessage());
-        logger.warn("Return null");
-      }
+      logger.warn("Exception while getting method body of property " + className + "." + propertyName + ": "
+          + e.getMessage());
       return null;
     }
   }
@@ -295,11 +291,9 @@ public class AssemblyFile extends File {
       synchronized (lockobj) {
         protoMsgBytes = nativeGetMethodBodyOfEventMsg(pathNativeHost, analyzerParamsMsg.toByteArray());
       }
-      return parse(protoMsgBytes, ProtoIlInstructions.IlFunctionMsg.parser());
+      return parseBody(protoMsgBytes, "event " + className + "." + eventName);
     } catch (Exception e) {
-      if (Options.v().verbose()) {
-        logger.warn("Exception while getting method body of event " + className + "." + eventName + ": " + e.getMessage());
-      }
+      logger.warn("Exception while getting method body of event " + className + "." + eventName + ": " + e.getMessage());
       return null;
     }
   }

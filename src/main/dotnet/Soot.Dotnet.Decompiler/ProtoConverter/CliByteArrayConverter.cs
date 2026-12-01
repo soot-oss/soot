@@ -50,6 +50,25 @@ namespace Soot.Dotnet.Decompiler.ProtoConverter
             }
         }
 
+        /// <summary>
+        ///     Builds the error response for a failed request. Every request type answers with its own message type, and
+        ///     all of them carry an error string, so the caller can report the reason instead of only seeing an empty
+        ///     message.
+        /// </summary>
+        public static CliByteArray ErrorMsg(AnalyzerParamsMsg paramsMsg, Exception exception)
+        {
+            var returnValue = new CliByteArray();
+            string error = exception.GetType().Name + ": " + exception.Message;
+            IMessage msg = paramsMsg.AnalyzerMethodCall switch
+            {
+                AnalyzerMethodCall.GetTypeDef => new TypeDefinition { Error = error },
+                AnalyzerMethodCall.GetAllTypes => new AssemblyAllTypes { Error = error },
+                _ => new IlFunctionMsg { Error = error }
+            };
+            returnValue.SetArray(msg.ToByteArray());
+            return returnValue;
+        }
+
         public static CliByteArray FromAnalyzerParamsMsg(AnalyzerParamsMsg paramsMsg)
         {
             var returnValue = new CliByteArray();

@@ -68,6 +68,26 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
      */
     soot.dotnet.proto.ProtoIlInstructions.IlVariableMsgOrBuilder getVariablesOrBuilder(
         int index);
+
+    /**
+     * <pre>
+     * Set when the body could not be produced; the body is empty then.
+     * </pre>
+     *
+     * <code>string error = 3;</code>
+     * @return The error.
+     */
+    java.lang.String getError();
+    /**
+     * <pre>
+     * Set when the body could not be produced; the body is empty then.
+     * </pre>
+     *
+     * <code>string error = 3;</code>
+     * @return The bytes for error.
+     */
+    com.google.protobuf.ByteString
+        getErrorBytes();
   }
   /**
    * Protobuf type {@code IlFunctionMsg}
@@ -92,6 +112,7 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
     }
     private IlFunctionMsg() {
       variables_ = java.util.Collections.emptyList();
+      error_ = "";
     }
 
     public static final com.google.protobuf.Descriptors.Descriptor
@@ -180,6 +201,53 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
       return variables_.get(index);
     }
 
+    public static final int ERROR_FIELD_NUMBER = 3;
+    @SuppressWarnings("serial")
+    private volatile java.lang.Object error_ = "";
+    /**
+     * <pre>
+     * Set when the body could not be produced; the body is empty then.
+     * </pre>
+     *
+     * <code>string error = 3;</code>
+     * @return The error.
+     */
+    @java.lang.Override
+    public java.lang.String getError() {
+      java.lang.Object ref = error_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        error_ = s;
+        return s;
+      }
+    }
+    /**
+     * <pre>
+     * Set when the body could not be produced; the body is empty then.
+     * </pre>
+     *
+     * <code>string error = 3;</code>
+     * @return The bytes for error.
+     */
+    @java.lang.Override
+    public com.google.protobuf.ByteString
+        getErrorBytes() {
+      java.lang.Object ref = error_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        error_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
     private byte memoizedIsInitialized = -1;
     @java.lang.Override
     public final boolean isInitialized() {
@@ -200,6 +268,9 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
       for (int i = 0; i < variables_.size(); i++) {
         output.writeMessage(2, variables_.get(i));
       }
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(error_)) {
+        com.google.protobuf.GeneratedMessage.writeString(output, 3, error_);
+      }
       getUnknownFields().writeTo(output);
     }
     private int computeSerializedSize_0() {
@@ -217,6 +288,9 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
             }
             size += 1 * count;
           }
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(error_)) {
+        size += com.google.protobuf.GeneratedMessage.computeStringSize(3, error_);
+      }
       return size;
     }
     @java.lang.Override
@@ -248,6 +322,8 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
       }
       if (!getVariablesList()
           .equals(other.getVariablesList())) return false;
+      if (!getError()
+          .equals(other.getError())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -267,6 +343,8 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
         hash = (37 * hash) + VARIABLES_FIELD_NUMBER;
         hash = (53 * hash) + getVariablesList().hashCode();
       }
+      hash = (37 * hash) + ERROR_FIELD_NUMBER;
+      hash = (53 * hash) + getError().hashCode();
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
       return hash;
@@ -417,6 +495,7 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
           variablesBuilder_.clear();
         }
         bitField0_ = (bitField0_ & ~0x00000002);
+        error_ = "";
         return this;
       }
 
@@ -470,6 +549,9 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
               : bodyBuilder_.build();
           to_bitField0_ |= 0x00000001;
         }
+        if (((from_bitField0_ & 0x00000004) != 0)) {
+          result.error_ = error_;
+        }
         result.bitField0_ |= to_bitField0_;
       }
 
@@ -513,6 +595,11 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
               variablesBuilder_.addAllMessages(other.variables_);
             }
           }
+        }
+        if (!other.getError().isEmpty()) {
+          error_ = other.error_;
+          bitField0_ |= 0x00000004;
+          onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
@@ -558,6 +645,11 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
                 }
                 break;
               } // case 18
+              case 26: {
+                error_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000004;
+                break;
+              } // case 26
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -926,6 +1018,98 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
           variables_ = null;
         }
         return variablesBuilder_;
+      }
+
+      private java.lang.Object error_ = "";
+      /**
+       * <pre>
+       * Set when the body could not be produced; the body is empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @return The error.
+       */
+      public java.lang.String getError() {
+        java.lang.Object ref = error_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          error_ = s;
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <pre>
+       * Set when the body could not be produced; the body is empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @return The bytes for error.
+       */
+      public com.google.protobuf.ByteString
+          getErrorBytes() {
+        java.lang.Object ref = error_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          error_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <pre>
+       * Set when the body could not be produced; the body is empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @param value The error to set.
+       * @return This builder for chaining.
+       */
+      public Builder setError(
+          java.lang.String value) {
+        java.util.Objects.requireNonNull(value);
+        error_ = value;
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * Set when the body could not be produced; the body is empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearError() {
+        error_ = getDefaultInstance().getError();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * Set when the body could not be produced; the body is empty then.
+       * </pre>
+       *
+       * <code>string error = 3;</code>
+       * @param value The bytes for error to set.
+       * @return This builder for chaining.
+       */
+      public Builder setErrorBytes(
+          com.google.protobuf.ByteString value) {
+        java.util.Objects.requireNonNull(value);
+        checkByteStringIsUtf8(value);
+        error_ = value;
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
       }
 
       // @@protoc_insertion_point(builder_scope:IlFunctionMsg)
@@ -16322,124 +16506,124 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
   static {
     java.lang.String[] descriptorData = {
       "\n\024IlInstructions.proto\032\026AssemblyAllTypes" +
-      ".proto\"V\n\rIlFunctionMsg\022\"\n\004body\030\001 \001(\0132\024." +
+      ".proto\"e\n\rIlFunctionMsg\022\"\n\004body\030\001 \001(\0132\024." +
       "IlBlockContainerMsg\022!\n\tvariables\030\002 \003(\0132\016" +
-      ".IlVariableMsg\"/\n\023IlBlockContainerMsg\022\030\n" +
-      "\006blocks\030\001 \003(\0132\010.IlBlock\"\177\n\007IlBlock\0222\n\027li" +
-      "st_of_il_instructions\030\001 \003(\0132\021.IlInstruct" +
-      "ionMsg\022\022\n\nblock_name\030\002 \001(\t\022,\n\021final_inst" +
-      "ruction\030\003 \001(\0132\021.IlInstructionMsg\"\247\034\n\020IlI" +
-      "nstructionMsg\022+\n\007op_code\030\001 \001(\0162\032.IlInstr" +
-      "uctionMsg.IlOpCode\022!\n\006method\030\004 \001(\0132\021.Met" +
-      "hodDefinition\022$\n\targuments\030\005 \003(\0132\021.IlIns" +
-      "tructionMsg\022,\n\021value_instruction\030\006 \001(\0132\021" +
-      ".IlInstructionMsg\022&\n\016lambdaFunction\030V \001(" +
-      "\0132\016.IlFunctionMsg\022\035\n\025value_constant_stri" +
-      "ng\030\007 \001(\t\022\034\n\024value_constant_int64\030& \001(\003\022\034" +
-      "\n\024value_constant_float\030\' \001(\002\022\035\n\025value_co" +
-      "nstant_double\030( \001(\001\022\033\n\023value_constant_bo" +
-      "ol\030= \001(\010\022\035\n\025value_constant_uint64\030A \001(\004\022" +
-      "\036\n\rconstant_type\030\027 \001(\0162\007.IlType\022!\n\006targe" +
-      "t\030\010 \001(\0132\021.IlInstructionMsg\022\035\n\004type\030\t \001(\013" +
-      "2\017.TypeDefinition\022\037\n\005field\030\n \001(\0132\020.Field" +
-      "Definition\022 \n\010variable\030\013 \001(\0132\016.IlVariabl" +
-      "eMsg\022;\n\010operator\030\014 \001(\0162).IlInstructionMs" +
-      "g.IlBinaryNumericOperator\022&\n\004sign\030\024 \001(\0162" +
-      "\030.IlInstructionMsg.IlSign\022\037\n\004left\030\016 \001(\0132" +
-      "\021.IlInstructionMsg\022 \n\005right\030\017 \001(\0132\021.IlIn" +
-      "structionMsg\022\024\n\014target_label\030\022 \001(\t\022;\n\017co" +
-      "mparison_kind\030\025 \001(\0162\".IlInstructionMsg.I" +
-      "lComparisonKind\022$\n\tcondition\030\026 \001(\0132\021.IlI" +
-      "nstructionMsg\022$\n\ttrue_inst\030S \001(\0132\021.IlIns" +
-      "tructionMsg\022%\n\nfalse_inst\030T \001(\0132\021.IlInst" +
-      "ructionMsg\022 \n\005array\030\036 \001(\0132\021.IlInstructio" +
-      "nMsg\022;\n\017conversion_kind\030\031 \001(\0162\".IlInstru" +
-      "ctionMsg.IlConversionKind\0221\n\ninput_type\030" +
-      "\032 \001(\0162\035.IlInstructionMsg.IlStackType\0226\n\013" +
-      "target_type\030\034 \001(\0162!.IlInstructionMsg.IlP" +
-      "rimitiveType\022#\n\010argument\030\035 \001(\0132\021.IlInstr" +
-      "uctionMsg\0222\n\013result_type\030\033 \001(\0162\035.IlInstr" +
-      "uctionMsg.IlStackType\022\"\n\007indices\030\037 \003(\0132\021" +
-      ".IlInstructionMsg\022\'\n\ttry_block\030  \001(\0132\024.I" +
-      "lBlockContainerMsg\022\'\n\010handlers\030! \003(\0132\025.I" +
-      "lTryCatchHandlerMsg\022+\n\rfinally_block\030\" \001" +
-      "(\0132\024.IlBlockContainerMsg\022)\n\013fault_block\030" +
-      "# \001(\0132\024.IlBlockContainerMsg\022\"\n\004body\030% \001(" +
-      "\0132\024.IlBlockContainerMsg\022$\n\tkey_instr\030) \001" +
-      "(\0132\021.IlInstructionMsg\022\'\n\014default_inst\030* " +
-      "\001(\0132\021.IlInstructionMsg\022,\n\017switch_section" +
-      "s\030+ \003(\0132\023.IlSwitchSectionMsg\022\032\n\022check_fo" +
-      "r_overflow\030, \001(\010\022\033\n\023is_leaving_function\030" +
-      "- \001(\010\"\246\010\n\010IlOpCode\022\013\n\007NONE_OP\020\000\022\007\n\003NOP\020\001" +
-      "\022\010\n\004CALL\020\004\022\t\n\005LEAVE\020\005\022\t\n\005LDSTR\020\006\022\t\n\005STOB" +
-      "J\020\007\022\n\n\006LDFLDA\020\010\022\n\n\006LDC_I4\020\t\022\t\n\005LDLOC\020\n\022\t" +
-      "\n\005LDOBJ\020\013\022\t\n\005STLOC\020\014\022\n\n\006NEWOBJ\020\r\022\014\n\010CALL" +
-      "VIRT\020\016\022\036\n\032BINARY_NUMERIC_INSTRUCTION\020\017\022\n" +
-      "\n\006BRANCH\020\020\022\010\n\004COMP\020\021\022\022\n\016IF_INSTRUCTION\020\022" +
-      "\022\013\n\007LDSFLDA\020\023\022\n\n\006LDNULL\020\024\022\t\n\005LDLEN\020\025\022\010\n\004" +
-      "CONV\020\026\022\n\n\006NEWARR\020\027\022\013\n\007LDELEMA\020\030\022\r\n\tCASTC" +
-      "LASS\020\031\022\n\n\006ISINST\020\032\022\007\n\003BOX\020\033\022\014\n\010UNBOXANY\020" +
-      "\034\022\t\n\005UNBOX\020\035\022\r\n\tTRY_CATCH\020\036\022\n\n\006LDLOCA\020\037\022" +
-      "\021\n\rDEFAULT_VALUE\020 \022\007\n\003NOT\020!\022\017\n\013TRY_FINAL" +
-      "LY\020\"\022\r\n\tTRY_FAULT\020#\022\023\n\017BLOCK_CONTAINER\020$" +
-      "\022\t\n\005BLOCK\020%\022\025\n\021TRY_CATCH_HANDLER\020&\022\013\n\007RE" +
-      "THROW\020\'\022\t\n\005THROW\020(\022\017\n\013DEBUG_BREAK\020)\022\r\n\tC" +
-      "K_FINITE\020*\022\n\n\006CP_BLK\020,\022\n\n\006CP_OBJ\020-\022\007\n\003DU" +
-      "P\020.\022\014\n\010INIT_BLK\020/\022\014\n\010INIT_OBJ\0200\022\n\n\006LDC_I" +
-      "8\0201\022\n\n\006LDC_R4\0202\022\n\n\006LDC_R8\0203\022\n\n\006LD_FLD\0204\022" +
-      "\n\n\006LD_FTN\0205\022\013\n\007LD_SFLD\0206\022\014\n\010LD_TOKEN\0207\022\017" +
-      "\n\013LD_VIRT_FTN\0208\022\r\n\tLOC_ALLOC\0209\022\016\n\nMK_REF" +
-      "_ANY\020:\022\006\n\002NO\020;\022\014\n\010READONLY\020<\022\020\n\014REF_ANY_" +
-      "TYPE\020=\022\017\n\013REF_ANY_VAL\020>\022\013\n\007SIZE_OF\020?\022\013\n\007" +
-      "ST_SFLD\020@\022\n\n\006SWITCH\020A\022\010\n\004TAIL\020B\022\r\n\tUNALI" +
-      "GNED\020C\022\014\n\010VOLATILE\020D\022\023\n\017LD_MEMBER_TOKEN\020" +
-      "E\022\021\n\rLD_TYPE_TOKEN\020F\022\022\n\016INVALID_BRANCH\020G" +
-      "\022\021\n\rCALL_INDIRECT\020H\022\025\n\021MATCH_INSTRUCTION" +
-      "\020I\022\017\n\013LDC_DECIMAL\020J\022\021\n\rSTRING_TO_INT\020K\022\016" +
-      "\n\nILFUNCTION\020L\022\016\n\nADDRESS_OF\020M\"\231\001\n\027IlBin" +
-      "aryNumericOperator\022\017\n\013NONE_BINARY\020\000\022\007\n\003A" +
-      "dd\020\001\022\007\n\003Sub\020\002\022\007\n\003Mul\020\003\022\007\n\003Div\020\004\022\007\n\003Rem\020\005" +
-      "\022\n\n\006BitAnd\020\006\022\t\n\005BitOr\020\007\022\n\n\006BitXor\020\010\022\r\n\tS" +
-      "hiftLeft\020\t\022\016\n\nShiftRight\020\n\"1\n\006IlSign\022\r\n\t" +
-      "NONE_SIGN\020\000\022\n\n\006Signed\020\001\022\014\n\010Unsigned\020\002\"\213\001" +
-      "\n\020IlComparisonKind\022\r\n\tNONE_KIND\020\000\022\014\n\010Equ" +
-      "ality\020\001\022\016\n\nInequality\020\002\022\014\n\010LessThan\020\003\022\023\n" +
-      "\017LessThanOrEqual\020\004\022\017\n\013GreaterThan\020\005\022\026\n\022G" +
-      "reaterThanOrEqual\020\006\"\342\001\n\020IlConversionKind" +
-      "\022\023\n\017NONE_CONVERSION\020\000\022\013\n\007Invalid\020\001\022\007\n\003No" +
-      "p\020\002\022\016\n\nIntToFloat\020\003\022\016\n\nFloatToInt\020\004\022\030\n\024F" +
-      "loatPrecisionChange\020\005\022\016\n\nSignExtend\020\006\022\016\n" +
-      "\nZeroExtend\020\007\022\014\n\010Truncate\020\010\022\022\n\016StopGCTra" +
-      "cking\020\t\022\023\n\017StartGCTracking\020\n\022\022\n\016ObjectIn" +
-      "terior\020\013\"\225\001\n\013IlStackType\022\023\n\017NONE_STACK_T" +
-      "YPE\020\000\022\021\n\rUnknown_STACK\020\001\022\014\n\010I4_STACK\020\002\022\013" +
-      "\n\007I_STACK\020\003\022\014\n\010I8_STACK\020\004\022\006\n\002F4\020\005\022\006\n\002F8\020" +
-      "\006\022\005\n\001O\020\007\022\r\n\tRef_STACK\020\010\022\010\n\004Void\020\t\022\005\n\001V\020\n" +
-      "\"\257\001\n\017IlPrimitiveType\022\027\n\023NONE_PRIMITIVE_T" +
-      "YPE\020\000\022\010\n\004None\020\001\022\006\n\002I1\020\002\022\006\n\002I2\020\003\022\006\n\002I4\020\004\022" +
-      "\006\n\002I8\020\005\022\006\n\002R4\020\006\022\006\n\002R8\020\007\022\006\n\002U1\020\010\022\006\n\002U2\020\t\022" +
-      "\006\n\002U4\020\n\022\006\n\002U8\020\013\022\005\n\001I\020\014\022\005\n\001U\020\r\022\007\n\003Ref\020\016\022\005" +
-      "\n\001R\020\017\022\013\n\007Unknown\020\020\"\314\003\n\rIlVariableMsg\022\035\n\004" +
-      "type\030\001 \001(\0132\017.TypeDefinition\022\014\n\004name\030\002 \001(" +
-      "\t\022\031\n\021has_initial_value\030\003 \001(\010\0224\n\rvariable" +
-      "_kind\030\004 \001(\0162\035.IlVariableMsg.IlVariableKi" +
-      "nd\"\274\002\n\016IlVariableKind\022\010\n\004NONE\020\000\022\t\n\005LOCAL" +
-      "\020\001\022\020\n\014PINNED_LOCAL\020\002\022\027\n\023PINNED_REGION_LO" +
-      "CAL\020\003\022\017\n\013USING_LOCAL\020\004\022\021\n\rFOREACH_LOCAL\020" +
-      "\005\022\026\n\022INITIALIZER_TARGET\020\006\022\r\n\tPARAMETER\020\007" +
-      "\022\030\n\024EXCEPTION_STACK_SLOT\020\010\022\023\n\017EXCEPTION_" +
-      "LOCAL\020\t\022\r\n\tSTACKSLOT\020\n\022\022\n\016NAMED_ARGUMENT" +
-      "\020\013\022\027\n\023DISPLAY_CLASS_LOCAL\020\014\022\021\n\rPATTERN_L" +
-      "OCAL\020\r\022!\n\035DECONSTRUCTION_INIT_TEMPORARY\020" +
-      "\016\"\226\001\n\024IlTryCatchHandlerMsg\022\"\n\004body\030\001 \001(\013" +
-      "2\024.IlBlockContainerMsg\022 \n\010variable\030\002 \001(\013" +
-      "2\016.IlVariableMsg\022$\n\006filter\030\003 \001(\0132\024.IlBlo" +
-      "ckContainerMsg\022\022\n\nhas_filter\030\004 \001(\010\"L\n\022Il" +
-      "SwitchSectionMsg\022\r\n\005label\030\001 \001(\003\022\'\n\014targe" +
-      "t_instr\030\002 \001(\0132\021.IlInstructionMsgBQ\n\021soot" +
-      ".dotnet.protoB\023ProtoIlInstructions\252\002&Soo" +
-      "t.Dotnet.Decompiler.Models.Protobufb\006pro" +
-      "to3"
+      ".IlVariableMsg\022\r\n\005error\030\003 \001(\t\"/\n\023IlBlock" +
+      "ContainerMsg\022\030\n\006blocks\030\001 \003(\0132\010.IlBlock\"\177" +
+      "\n\007IlBlock\0222\n\027list_of_il_instructions\030\001 \003" +
+      "(\0132\021.IlInstructionMsg\022\022\n\nblock_name\030\002 \001(" +
+      "\t\022,\n\021final_instruction\030\003 \001(\0132\021.IlInstruc" +
+      "tionMsg\"\247\034\n\020IlInstructionMsg\022+\n\007op_code\030" +
+      "\001 \001(\0162\032.IlInstructionMsg.IlOpCode\022!\n\006met" +
+      "hod\030\004 \001(\0132\021.MethodDefinition\022$\n\targument" +
+      "s\030\005 \003(\0132\021.IlInstructionMsg\022,\n\021value_inst" +
+      "ruction\030\006 \001(\0132\021.IlInstructionMsg\022&\n\016lamb" +
+      "daFunction\030V \001(\0132\016.IlFunctionMsg\022\035\n\025valu" +
+      "e_constant_string\030\007 \001(\t\022\034\n\024value_constan" +
+      "t_int64\030& \001(\003\022\034\n\024value_constant_float\030\' " +
+      "\001(\002\022\035\n\025value_constant_double\030( \001(\001\022\033\n\023va" +
+      "lue_constant_bool\030= \001(\010\022\035\n\025value_constan" +
+      "t_uint64\030A \001(\004\022\036\n\rconstant_type\030\027 \001(\0162\007." +
+      "IlType\022!\n\006target\030\010 \001(\0132\021.IlInstructionMs" +
+      "g\022\035\n\004type\030\t \001(\0132\017.TypeDefinition\022\037\n\005fiel" +
+      "d\030\n \001(\0132\020.FieldDefinition\022 \n\010variable\030\013 " +
+      "\001(\0132\016.IlVariableMsg\022;\n\010operator\030\014 \001(\0162)." +
+      "IlInstructionMsg.IlBinaryNumericOperator" +
+      "\022&\n\004sign\030\024 \001(\0162\030.IlInstructionMsg.IlSign" +
+      "\022\037\n\004left\030\016 \001(\0132\021.IlInstructionMsg\022 \n\005rig" +
+      "ht\030\017 \001(\0132\021.IlInstructionMsg\022\024\n\014target_la" +
+      "bel\030\022 \001(\t\022;\n\017comparison_kind\030\025 \001(\0162\".IlI" +
+      "nstructionMsg.IlComparisonKind\022$\n\tcondit" +
+      "ion\030\026 \001(\0132\021.IlInstructionMsg\022$\n\ttrue_ins" +
+      "t\030S \001(\0132\021.IlInstructionMsg\022%\n\nfalse_inst" +
+      "\030T \001(\0132\021.IlInstructionMsg\022 \n\005array\030\036 \001(\013" +
+      "2\021.IlInstructionMsg\022;\n\017conversion_kind\030\031" +
+      " \001(\0162\".IlInstructionMsg.IlConversionKind" +
+      "\0221\n\ninput_type\030\032 \001(\0162\035.IlInstructionMsg." +
+      "IlStackType\0226\n\013target_type\030\034 \001(\0162!.IlIns" +
+      "tructionMsg.IlPrimitiveType\022#\n\010argument\030" +
+      "\035 \001(\0132\021.IlInstructionMsg\0222\n\013result_type\030" +
+      "\033 \001(\0162\035.IlInstructionMsg.IlStackType\022\"\n\007" +
+      "indices\030\037 \003(\0132\021.IlInstructionMsg\022\'\n\ttry_" +
+      "block\030  \001(\0132\024.IlBlockContainerMsg\022\'\n\010han" +
+      "dlers\030! \003(\0132\025.IlTryCatchHandlerMsg\022+\n\rfi" +
+      "nally_block\030\" \001(\0132\024.IlBlockContainerMsg\022" +
+      ")\n\013fault_block\030# \001(\0132\024.IlBlockContainerM" +
+      "sg\022\"\n\004body\030% \001(\0132\024.IlBlockContainerMsg\022$" +
+      "\n\tkey_instr\030) \001(\0132\021.IlInstructionMsg\022\'\n\014" +
+      "default_inst\030* \001(\0132\021.IlInstructionMsg\022,\n" +
+      "\017switch_sections\030+ \003(\0132\023.IlSwitchSection" +
+      "Msg\022\032\n\022check_for_overflow\030, \001(\010\022\033\n\023is_le" +
+      "aving_function\030- \001(\010\"\246\010\n\010IlOpCode\022\013\n\007NON" +
+      "E_OP\020\000\022\007\n\003NOP\020\001\022\010\n\004CALL\020\004\022\t\n\005LEAVE\020\005\022\t\n\005" +
+      "LDSTR\020\006\022\t\n\005STOBJ\020\007\022\n\n\006LDFLDA\020\010\022\n\n\006LDC_I4" +
+      "\020\t\022\t\n\005LDLOC\020\n\022\t\n\005LDOBJ\020\013\022\t\n\005STLOC\020\014\022\n\n\006N" +
+      "EWOBJ\020\r\022\014\n\010CALLVIRT\020\016\022\036\n\032BINARY_NUMERIC_" +
+      "INSTRUCTION\020\017\022\n\n\006BRANCH\020\020\022\010\n\004COMP\020\021\022\022\n\016I" +
+      "F_INSTRUCTION\020\022\022\013\n\007LDSFLDA\020\023\022\n\n\006LDNULL\020\024" +
+      "\022\t\n\005LDLEN\020\025\022\010\n\004CONV\020\026\022\n\n\006NEWARR\020\027\022\013\n\007LDE" +
+      "LEMA\020\030\022\r\n\tCASTCLASS\020\031\022\n\n\006ISINST\020\032\022\007\n\003BOX" +
+      "\020\033\022\014\n\010UNBOXANY\020\034\022\t\n\005UNBOX\020\035\022\r\n\tTRY_CATCH" +
+      "\020\036\022\n\n\006LDLOCA\020\037\022\021\n\rDEFAULT_VALUE\020 \022\007\n\003NOT" +
+      "\020!\022\017\n\013TRY_FINALLY\020\"\022\r\n\tTRY_FAULT\020#\022\023\n\017BL" +
+      "OCK_CONTAINER\020$\022\t\n\005BLOCK\020%\022\025\n\021TRY_CATCH_" +
+      "HANDLER\020&\022\013\n\007RETHROW\020\'\022\t\n\005THROW\020(\022\017\n\013DEB" +
+      "UG_BREAK\020)\022\r\n\tCK_FINITE\020*\022\n\n\006CP_BLK\020,\022\n\n" +
+      "\006CP_OBJ\020-\022\007\n\003DUP\020.\022\014\n\010INIT_BLK\020/\022\014\n\010INIT" +
+      "_OBJ\0200\022\n\n\006LDC_I8\0201\022\n\n\006LDC_R4\0202\022\n\n\006LDC_R8" +
+      "\0203\022\n\n\006LD_FLD\0204\022\n\n\006LD_FTN\0205\022\013\n\007LD_SFLD\0206\022" +
+      "\014\n\010LD_TOKEN\0207\022\017\n\013LD_VIRT_FTN\0208\022\r\n\tLOC_AL" +
+      "LOC\0209\022\016\n\nMK_REF_ANY\020:\022\006\n\002NO\020;\022\014\n\010READONL" +
+      "Y\020<\022\020\n\014REF_ANY_TYPE\020=\022\017\n\013REF_ANY_VAL\020>\022\013" +
+      "\n\007SIZE_OF\020?\022\013\n\007ST_SFLD\020@\022\n\n\006SWITCH\020A\022\010\n\004" +
+      "TAIL\020B\022\r\n\tUNALIGNED\020C\022\014\n\010VOLATILE\020D\022\023\n\017L" +
+      "D_MEMBER_TOKEN\020E\022\021\n\rLD_TYPE_TOKEN\020F\022\022\n\016I" +
+      "NVALID_BRANCH\020G\022\021\n\rCALL_INDIRECT\020H\022\025\n\021MA" +
+      "TCH_INSTRUCTION\020I\022\017\n\013LDC_DECIMAL\020J\022\021\n\rST" +
+      "RING_TO_INT\020K\022\016\n\nILFUNCTION\020L\022\016\n\nADDRESS" +
+      "_OF\020M\"\231\001\n\027IlBinaryNumericOperator\022\017\n\013NON" +
+      "E_BINARY\020\000\022\007\n\003Add\020\001\022\007\n\003Sub\020\002\022\007\n\003Mul\020\003\022\007\n" +
+      "\003Div\020\004\022\007\n\003Rem\020\005\022\n\n\006BitAnd\020\006\022\t\n\005BitOr\020\007\022\n" +
+      "\n\006BitXor\020\010\022\r\n\tShiftLeft\020\t\022\016\n\nShiftRight\020" +
+      "\n\"1\n\006IlSign\022\r\n\tNONE_SIGN\020\000\022\n\n\006Signed\020\001\022\014" +
+      "\n\010Unsigned\020\002\"\213\001\n\020IlComparisonKind\022\r\n\tNON" +
+      "E_KIND\020\000\022\014\n\010Equality\020\001\022\016\n\nInequality\020\002\022\014" +
+      "\n\010LessThan\020\003\022\023\n\017LessThanOrEqual\020\004\022\017\n\013Gre" +
+      "aterThan\020\005\022\026\n\022GreaterThanOrEqual\020\006\"\342\001\n\020I" +
+      "lConversionKind\022\023\n\017NONE_CONVERSION\020\000\022\013\n\007" +
+      "Invalid\020\001\022\007\n\003Nop\020\002\022\016\n\nIntToFloat\020\003\022\016\n\nFl" +
+      "oatToInt\020\004\022\030\n\024FloatPrecisionChange\020\005\022\016\n\n" +
+      "SignExtend\020\006\022\016\n\nZeroExtend\020\007\022\014\n\010Truncate" +
+      "\020\010\022\022\n\016StopGCTracking\020\t\022\023\n\017StartGCTrackin" +
+      "g\020\n\022\022\n\016ObjectInterior\020\013\"\225\001\n\013IlStackType\022" +
+      "\023\n\017NONE_STACK_TYPE\020\000\022\021\n\rUnknown_STACK\020\001\022" +
+      "\014\n\010I4_STACK\020\002\022\013\n\007I_STACK\020\003\022\014\n\010I8_STACK\020\004" +
+      "\022\006\n\002F4\020\005\022\006\n\002F8\020\006\022\005\n\001O\020\007\022\r\n\tRef_STACK\020\010\022\010" +
+      "\n\004Void\020\t\022\005\n\001V\020\n\"\257\001\n\017IlPrimitiveType\022\027\n\023N" +
+      "ONE_PRIMITIVE_TYPE\020\000\022\010\n\004None\020\001\022\006\n\002I1\020\002\022\006" +
+      "\n\002I2\020\003\022\006\n\002I4\020\004\022\006\n\002I8\020\005\022\006\n\002R4\020\006\022\006\n\002R8\020\007\022\006" +
+      "\n\002U1\020\010\022\006\n\002U2\020\t\022\006\n\002U4\020\n\022\006\n\002U8\020\013\022\005\n\001I\020\014\022\005\n" +
+      "\001U\020\r\022\007\n\003Ref\020\016\022\005\n\001R\020\017\022\013\n\007Unknown\020\020\"\314\003\n\rIl" +
+      "VariableMsg\022\035\n\004type\030\001 \001(\0132\017.TypeDefiniti" +
+      "on\022\014\n\004name\030\002 \001(\t\022\031\n\021has_initial_value\030\003 " +
+      "\001(\010\0224\n\rvariable_kind\030\004 \001(\0162\035.IlVariableM" +
+      "sg.IlVariableKind\"\274\002\n\016IlVariableKind\022\010\n\004" +
+      "NONE\020\000\022\t\n\005LOCAL\020\001\022\020\n\014PINNED_LOCAL\020\002\022\027\n\023P" +
+      "INNED_REGION_LOCAL\020\003\022\017\n\013USING_LOCAL\020\004\022\021\n" +
+      "\rFOREACH_LOCAL\020\005\022\026\n\022INITIALIZER_TARGET\020\006" +
+      "\022\r\n\tPARAMETER\020\007\022\030\n\024EXCEPTION_STACK_SLOT\020" +
+      "\010\022\023\n\017EXCEPTION_LOCAL\020\t\022\r\n\tSTACKSLOT\020\n\022\022\n" +
+      "\016NAMED_ARGUMENT\020\013\022\027\n\023DISPLAY_CLASS_LOCAL" +
+      "\020\014\022\021\n\rPATTERN_LOCAL\020\r\022!\n\035DECONSTRUCTION_" +
+      "INIT_TEMPORARY\020\016\"\226\001\n\024IlTryCatchHandlerMs" +
+      "g\022\"\n\004body\030\001 \001(\0132\024.IlBlockContainerMsg\022 \n" +
+      "\010variable\030\002 \001(\0132\016.IlVariableMsg\022$\n\006filte" +
+      "r\030\003 \001(\0132\024.IlBlockContainerMsg\022\022\n\nhas_fil" +
+      "ter\030\004 \001(\010\"L\n\022IlSwitchSectionMsg\022\r\n\005label" +
+      "\030\001 \001(\003\022\'\n\014target_instr\030\002 \001(\0132\021.IlInstruc" +
+      "tionMsgBQ\n\021soot.dotnet.protoB\023ProtoIlIns" +
+      "tructions\252\002&Soot.Dotnet.Decompiler.Model" +
+      "s.Protobufb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -16451,7 +16635,7 @@ public final class ProtoIlInstructions extends com.google.protobuf.GeneratedFile
     internal_static_IlFunctionMsg_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_IlFunctionMsg_descriptor,
-        new java.lang.String[] { "Body", "Variables", });
+        new java.lang.String[] { "Body", "Variables", "Error", });
     internal_static_IlBlockContainerMsg_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_IlBlockContainerMsg_fieldAccessorTable = new
