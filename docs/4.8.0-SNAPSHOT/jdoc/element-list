@@ -16,6 +16,7 @@ soot.dotnet.members.method
 soot.dotnet.proto
 soot.dotnet.specifications
 soot.dotnet.types
+soot.dotnet.util
 soot.dotnet.values
 soot.grimp
 soot.grimp.internal
