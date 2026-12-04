@@ -82,7 +82,7 @@ a dependency via Maven, Gradle, SBT, etc using the following coordinates:
 <repositories>
   <repository>
       <id>sonatype-snapshots</id>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
       <releases>
           <enabled>false</enabled>
       </releases>
@@ -90,7 +90,7 @@ a dependency via Maven, Gradle, SBT, etc using the following coordinates:
 </repositories>	
 ```
 
-You can also obtain older builds of the `develop` branch. A complete listing of builds can be found on [Maven Central](https://oss.sonatype.org/content/repositories/snapshots/org/soot-oss/soot/).
+You can also obtain older builds of the `develop` branch. A complete listing of builds can be found in the [Central snapshot repository](https://central.sonatype.com/repository/maven-snapshots/org/soot-oss/soot/).
 
 # How do I obtain Soot without Maven?
 **We recommend using Soot with Maven**
