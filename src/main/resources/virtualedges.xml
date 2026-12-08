@@ -310,6 +310,13 @@
 			<direct index="0" subsignature="void onInstallReferrerSetupFinished(int)" target-position="argument"/>
 		</targets>
 	</edge>
+	<!-- AndroidX Activity -->
+	<edge>
+		<source declaringclass="androidx.activity.ComponentActivity" invoketype="instance" subsignature="void addOnContextAvailableListener(androidx.activity.contextaware.OnContextAvailableListener)"/>
+		<targets>
+			<direct index="0" subsignature="void onContextAvailable(android.content.Context)" target-position="argument"/>
+		</targets>
+	</edge>
 	<!-- Kotlin Lazy Evaluation -->
 	<edge>
 		<source declaringclass="kotlin.LazyKt" invoketype="instance" subsignature="kotlin.Lazy lazy(kotlin.jvm.functions.Function0)"/>
