@@ -441,6 +441,14 @@ public class TypeResolver {
         Type t = tg.get(v);
         Type r = convert(t);
         if (r != null) {
+          if (tg instanceof PartialConstantTyping) {
+            PartialConstantTyping pct = (PartialConstantTyping) tg;
+            // Constant typings shadow the inner typing, so update them as well. Otherwise the
+            // conversion is undone on the next access and the outer loop never terminates.
+            if (pct.getConstantTypings().containsKey(v)) {
+              pct.setConstantTyping(v, r);
+            }
+          }
           tg.set(v, r);
           conversionsPending = true;
         }
@@ -773,6 +781,17 @@ public class TypeResolver {
           boolean addFirstDecision = false;
 
           lcas = reduceToAllowedTypesForLocal(lcas, v);
+          if (lcas.size() > 1) {
+            // If the local already has one of the allowed types, keep it. Otherwise the solver
+            // would switch back and forth between equally valid candidates on every worklist
+            // iteration, cloning the typing each time and eventually running out of memory.
+            for (Type allowed : lcas) {
+              if (typesEqual(allowed, told)) {
+                lcas = Collections.singleton(told);
+                break;
+              }
+            }
+          }
           if (!opt.use_precise_typing() && lcas.size() > 1) {
             BitSet dependsV = this.depends.get(v);
             if (dependsV == null) {
