@@ -1,32 +1,11 @@
 package soot;
 
-/*-
- * #%L
- * Soot - a J*va Optimization Framework
- * %%
- * Copyright (C) 1997 - 1999 Raja Vallee-Rai
- * %%
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as
- * published by the Free Software Foundation, either version 2.1 of the
- * License, or (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Lesser Public License for more details.
- * 
- * You should have received a copy of the GNU General Lesser Public
- * License along with this program.  If not, see
- * <http://www.gnu.org/licenses/lgpl-2.1.html>.
- * #L%
- */
-
-import heros.solver.Pair;
-
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+
+import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.commons.lang3.tuple.Pair;
 
 import soot.Singletons.Global;
 
@@ -43,7 +22,7 @@ public class ArrayTypeCache {
 
         @Override
         public ArrayType apply(Pair<Type, Integer> t) {
-          return new ArrayType(t.getO1(), t.getO2());
+          return new ArrayType(t.getLeft(), t.getRight());
         }
 
       };
@@ -70,7 +49,7 @@ public class ArrayTypeCache {
           String.format("Number of dimensions has to be at least 1, but was %d", numDimensions));
     }
 
-    final Pair<Type, Integer> pairSearch = new Pair<>(baseType, numDimensions);
+    final Pair<Type, Integer> pairSearch = new ImmutablePair<>(baseType, numDimensions);
     final ArrayType result = cache.get(pairSearch);
     if (result != null) {
       return result;
@@ -79,7 +58,7 @@ public class ArrayTypeCache {
     // Slight performance improvement by eortega-pjr
     Type elementType = baseType;
     for (int i = 1; i <= numDimensions; i++) {
-      final ArrayType ret = cache.computeIfAbsent(new Pair<>(baseType, i), createNewArrayType);
+      final ArrayType ret = cache.computeIfAbsent(new ImmutablePair<>(baseType, i), createNewArrayType);
       elementType.setArrayType(ret);
       elementType = ret;
     }

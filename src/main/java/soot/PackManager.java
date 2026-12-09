@@ -1,7 +1,5 @@
 package soot;
 
-import heros.solver.CountingThreadPoolExecutor;
-
 /*-
  * #%L
  * Soot - a J*va Optimization Framework
@@ -48,6 +46,7 @@ import java.util.zip.ZipEntry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import heros.solver.CountingThreadPoolExecutor;
 import soot.baf.Baf;
 import soot.baf.BafASMBackend;
 import soot.baf.BafBody;
@@ -535,30 +534,30 @@ public class PackManager {
     if (threadNum < 1) {
       threadNum = Runtime.getRuntime().availableProcessors();
     }
-    CountingThreadPoolExecutor executor
-        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+    try (CountingThreadPoolExecutor executor
+        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>())) {
+      while (classes.hasNext()) {
+        final SootClass c = classes.next();
+        executor.execute(() -> runBodyPacks(c));
+      }
 
-    while (classes.hasNext()) {
-      final SootClass c = classes.next();
-      executor.execute(() -> runBodyPacks(c));
-    }
+      // Wait till all packs have been executed
+      try {
+        executor.awaitCompletion();
+        executor.shutdown();
+      } catch (InterruptedException e) {
+        // Something went horribly wrong
+        throw new RuntimeException("Could not wait for pack threads to finish: " + e.getMessage(), e);
+      }
 
-    // Wait till all packs have been executed
-    try {
-      executor.awaitCompletion();
-      executor.shutdown();
-    } catch (InterruptedException e) {
-      // Something went horribly wrong
-      throw new RuntimeException("Could not wait for pack threads to finish: " + e.getMessage(), e);
-    }
-
-    // If something went wrong, we tell the world
-    Throwable exception = executor.getException();
-    if (exception != null) {
-      if (exception instanceof RuntimeException) {
-        throw (RuntimeException) exception;
-      } else {
-        throw new RuntimeException(exception);
+      // If something went wrong, we tell the world
+      Throwable exception = executor.getException();
+      if (exception != null) {
+        if (exception instanceof RuntimeException) {
+          throw (RuntimeException) exception;
+        } else {
+          throw new RuntimeException(exception);
+        }
       }
     }
   }
@@ -574,30 +573,30 @@ public class PackManager {
     int threadNum = Options.v().output_format() == Options.output_format_class && jarFile == null
         ? Runtime.getRuntime().availableProcessors()
         : 1;
-    CountingThreadPoolExecutor executor
-        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+    try (CountingThreadPoolExecutor executor
+        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>())) {
+      while (classes.hasNext()) {
+        final SootClass c = classes.next();
+        executor.execute(() -> writeClass(c));
+      }
 
-    while (classes.hasNext()) {
-      final SootClass c = classes.next();
-      executor.execute(() -> writeClass(c));
-    }
+      // Wait till all classes have been written
+      try {
+        executor.awaitCompletion();
+        executor.shutdown();
+      } catch (InterruptedException e) {
+        // Something went horribly wrong
+        throw new RuntimeException("Could not wait for writer threads to finish: " + e.getMessage(), e);
+      }
 
-    // Wait till all classes have been written
-    try {
-      executor.awaitCompletion();
-      executor.shutdown();
-    } catch (InterruptedException e) {
-      // Something went horribly wrong
-      throw new RuntimeException("Could not wait for writer threads to finish: " + e.getMessage(), e);
-    }
-
-    // If something went wrong, we tell the world
-    Throwable exception = executor.getException();
-    if (exception != null) {
-      if (exception instanceof RuntimeException) {
-        throw (RuntimeException) exception;
-      } else {
-        throw new RuntimeException(exception);
+      // If something went wrong, we tell the world
+      Throwable exception = executor.getException();
+      if (exception != null) {
+        if (exception instanceof RuntimeException) {
+          throw (RuntimeException) exception;
+        } else {
+          throw new RuntimeException(exception);
+        }
       }
     }
   }
@@ -949,10 +948,6 @@ public class PackManager {
    * Retrieves all method bodies.
    */
   public void retrieveAllBodies() {
-    int threadNum = Runtime.getRuntime().availableProcessors();
-    CountingThreadPoolExecutor executor
-        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
-
     for (Iterator<SootClass> clIt = reachableClasses(); clIt.hasNext();) {
       SootClass cl = clIt.next();
       // note: the following is a snapshot iterator;
@@ -960,28 +955,10 @@ public class PackManager {
       // are added during resolution
       for (SootMethod m : new ArrayList<SootMethod>(cl.getMethods())) {
         if (m.isConcrete()) {
-          executor.execute(() -> retrieveActiveBody(m));
+          retrieveActiveBody(m);
         }
       }
     }
 
-    // Wait till all method bodies have been loaded
-    try {
-      executor.awaitCompletion();
-      executor.shutdown();
-    } catch (InterruptedException e) {
-      // Something went horribly wrong
-      throw new RuntimeException("Could not wait for loader threads to finish: " + e.getMessage(), e);
-    }
-
-    // If something went wrong, we tell the world
-    Throwable exception = executor.getException();
-    if (exception != null) {
-      if (exception instanceof RuntimeException) {
-        throw (RuntimeException) exception;
-      } else {
-        throw new RuntimeException(exception);
-      }
-    }
   }
 }
