@@ -22,7 +22,6 @@ package soot.toolkits.exceptions;
  * #L%
  */
 
-
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 
