@@ -82,7 +82,7 @@ a dependency via Maven, Gradle, SBT, etc using the following coordinates:
 <repositories>
   <repository>
       <id>sonatype-snapshots</id>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
       <releases>
           <enabled>false</enabled>
       </releases>
@@ -90,7 +90,7 @@ a dependency via Maven, Gradle, SBT, etc using the following coordinates:
 </repositories>	
 ```
 
-You can also obtain older builds of the `develop` branch. A complete listing of builds can be found on [Maven Central](https://oss.sonatype.org/content/repositories/snapshots/org/soot-oss/soot/).
+You can also obtain older builds of the `develop` branch. A complete listing of builds can be found in the [Central snapshot repository](https://central.sonatype.com/repository/maven-snapshots/org/soot-oss/soot/).
 
 # How do I obtain Soot without Maven?
 **We recommend using Soot with Maven**
@@ -103,6 +103,26 @@ The `soot-<RELEASE>.jar`  file contains only Soot, allowing you to manually pick
 # Building Soot yourself
 
 If you cannot work with the prebuild versions and need to build Soot on your own, please consider the [wiki](https://github.com/soot-oss/soot/wiki/Building-Soot-from-the-Command-Line-(Recommended)) for further steps.
+
+## .NET frontend
+
+`mvn package` also builds Soot's .NET frontend (`soot.dotnet`) and bundles it into the jar, so no wrapper path has to
+be configured at runtime. Requirements are a .NET SDK 8.0 or newer, a JDK (JNI headers) and a C++17 compiler.
+
+To skip the wrapper and build Soot only, pass `-DskipDotnet`:
+
+```sh
+mvn package -DskipDotnet
+```
+
+The wrapper sources live in [`src/main/dotnet`](src/main/dotnet); see its README for details.
+
+The jar contains the wrapper for the build machine's platform. To also cross-compile it for Windows from Linux, install
+MinGW-w64 and activate the `dotnet-wrapper-windows` profile, so the same jar runs on both:
+
+```sh
+mvn package -Pdotnet-wrapper-windows
+```
 
 # About Soot's source code
 
