@@ -71,7 +71,7 @@
         <dotnet.systemtest.targets.dir>${project.build.directory}/systemTest-dotnet-targets</dotnet.systemtest.targets.dir>
         <build-helper-maven-plugin.version>3.9.0</build-helper-maven-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
         <maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
         <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
         <maven-source-plugin.version>3.4.0</maven-source-plugin.version>

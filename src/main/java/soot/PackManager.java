@@ -535,30 +535,29 @@ public class PackManager {
     if (threadNum < 1) {
       threadNum = Runtime.getRuntime().availableProcessors();
     }
-    try (CountingThreadPoolExecutor executor
-        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>())) {
-      while (classes.hasNext()) {
-        final SootClass c = classes.next();
-        executor.execute(() -> runBodyPacks(c));
-      }
+    CountingThreadPoolExecutor executor
+        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+    while (classes.hasNext()) {
+      final SootClass c = classes.next();
+      executor.execute(() -> runBodyPacks(c));
+    }
 
-      // Wait till all packs have been executed
-      try {
-        executor.awaitCompletion();
-        executor.shutdown();
-      } catch (InterruptedException e) {
-        // Something went horribly wrong
-        throw new RuntimeException("Could not wait for pack threads to finish: " + e.getMessage(), e);
-      }
+    // Wait till all packs have been executed
+    try {
+      executor.awaitCompletion();
+      executor.shutdown();
+    } catch (InterruptedException e) {
+      // Something went horribly wrong
+      throw new RuntimeException("Could not wait for pack threads to finish: " + e.getMessage(), e);
+    }
 
-      // If something went wrong, we tell the world
-      Throwable exception = executor.getException();
-      if (exception != null) {
-        if (exception instanceof RuntimeException) {
-          throw (RuntimeException) exception;
-        } else {
-          throw new RuntimeException(exception);
-        }
+    // If something went wrong, we tell the world
+    Throwable exception = executor.getException();
+    if (exception != null) {
+      if (exception instanceof RuntimeException) {
+        throw (RuntimeException) exception;
+      } else {
+        throw new RuntimeException(exception);
       }
     }
   }
@@ -574,30 +573,29 @@ public class PackManager {
     int threadNum = Options.v().output_format() == Options.output_format_class && jarFile == null
         ? Runtime.getRuntime().availableProcessors()
         : 1;
-    try (CountingThreadPoolExecutor executor
-        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>())) {
-      while (classes.hasNext()) {
-        final SootClass c = classes.next();
-        executor.execute(() -> writeClass(c));
-      }
+    CountingThreadPoolExecutor executor
+        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+    while (classes.hasNext()) {
+      final SootClass c = classes.next();
+      executor.execute(() -> writeClass(c));
+    }
 
-      // Wait till all classes have been written
-      try {
-        executor.awaitCompletion();
-        executor.shutdown();
-      } catch (InterruptedException e) {
-        // Something went horribly wrong
-        throw new RuntimeException("Could not wait for writer threads to finish: " + e.getMessage(), e);
-      }
+    // Wait till all classes have been written
+    try {
+      executor.awaitCompletion();
+      executor.shutdown();
+    } catch (InterruptedException e) {
+      // Something went horribly wrong
+      throw new RuntimeException("Could not wait for writer threads to finish: " + e.getMessage(), e);
+    }
 
-      // If something went wrong, we tell the world
-      Throwable exception = executor.getException();
-      if (exception != null) {
-        if (exception instanceof RuntimeException) {
-          throw (RuntimeException) exception;
-        } else {
-          throw new RuntimeException(exception);
-        }
+    // If something went wrong, we tell the world
+    Throwable exception = executor.getException();
+    if (exception != null) {
+      if (exception instanceof RuntimeException) {
+        throw (RuntimeException) exception;
+      } else {
+        throw new RuntimeException(exception);
       }
     }
   }
