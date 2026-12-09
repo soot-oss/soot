@@ -22,10 +22,10 @@ package soot.util;
  * #L%
  */
 
+import com.google.errorprone.annotations.ThreadSafe;
+
 import java.util.HashMap;
 import java.util.Map;
-
-import com.google.errorprone.annotations.ThreadSafe;
 
 /**
  * A class that numbers strings, so they can be placed in bitsets.
