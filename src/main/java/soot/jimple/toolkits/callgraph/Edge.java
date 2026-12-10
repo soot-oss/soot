@@ -127,7 +127,7 @@ public class Edge implements Invalidable {
     } else if (ie instanceof StaticInvokeExpr) {
       return Kind.STATIC;
     } else {
-      throw new RuntimeException();
+      throw new RuntimeException("Unsupported invoke expression of type " + ie.getClass().getName() + ": " + ie);
     }
   }
 
