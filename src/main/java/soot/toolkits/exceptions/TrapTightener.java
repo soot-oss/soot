@@ -30,6 +30,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import soot.Body;
+import soot.PhaseOptions;
 import soot.Scene;
 import soot.Singletons;
 import soot.SootClass;
@@ -84,6 +85,7 @@ public final class TrapTightener extends TrapTransformer {
     Chain<Unit> unitChain = body.getUnits();
     final SootClass baseException = scene.getBaseExceptionType().getSootClass();
     if (trapChain.size() > 0) {
+      boolean removedTraps = false;
       ExceptionalUnitGraph graph = ExceptionalUnitGraphFactory.createExceptionalUnitGraph(body, throwAnalysis);
       Set<Unit> unitsWithMonitor = getUnitsWithMonitor(graph);
 
@@ -125,6 +127,7 @@ public final class TrapTightener extends TrapTransformer {
         // remove the complete trap.
         if (firstTrappedThrower == null) {
           trapIt.remove();
+          removedTraps = true;
         } else {
           if (firstTrappedThrower != null && firstTrappedUnit != firstTrappedThrower) {
             trap.setBeginUnit(firstTrappedThrower);
@@ -136,6 +139,10 @@ public final class TrapTightener extends TrapTransformer {
             trap.setEndUnit(unitChain.getSuccOf(lastTrappedThrower));
           }
         }
+      }
+
+      if (removedTraps && !"false".equalsIgnoreCase(PhaseOptions.v().getPhaseOptions("jb.uce").get("enabled"))) {
+        new UnreachableCodeEliminator(throwAnalysis).transform(body);
       }
     }
   }
@@ -177,7 +184,7 @@ public final class TrapTightener extends TrapTransformer {
         changed = true;
       }
     }
-    if (changed) {
+    if (changed && !"false".equalsIgnoreCase(PhaseOptions.v().getPhaseOptions("jb.uce").get("enabled"))) {
       UnreachableCodeEliminator.v().transform(body);
     }
 

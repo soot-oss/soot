@@ -41,6 +41,7 @@ import java.util.function.Function;
 
 import soot.dotnet.types.DotNetBasicTypes;
 import soot.jimple.spark.internal.TypeManager;
+import soot.jimple.toolkits.typing.fast.WeakObjectType;
 import soot.options.Options;
 import soot.toolkits.scalar.Pair;
 import soot.util.ConcurrentHashMultiMap;
@@ -336,24 +337,32 @@ public class FastHierarchy {
           return base == cilArray;
         }
         // From Java Language Spec 2nd ed., Chapter 10, Arrays
-        return base == rtObject || base == rtSerializable || base == rtCloneable;
+        return base == rtObject || base == rtSerializable || base == rtCloneable || base instanceof WeakObjectType;
       } else {
-        // We can story any_subtype_of(x) in a variable of type x
+        // We can store any_subtype_of(x) in a variable of type x. Checked before touching the SootClasses so that
+        // phantom bases keep working (see 7bb46b9082).
         RefType childBase = ((AnySubType) child).getBase();
         if (childBase == parent) {
           return true;
         }
 
-        // If the child is any_subtype_of(x) and the parent is not x, this only works if all known subclasses of x
-        // cast-compatible to the parent
-        Deque<SootClass> worklist = new ArrayDeque<SootClass>();
+        // Likewise, we can store any_subtype_of(x) in a variable of any supertype of x: whatever the concrete runtime
+        // type turns out to be, it is a subtype of x and therefore of every supertype of x. This holds even if x is
+        // abstract or an interface and no concrete subclass of x is known yet.
         SootClass base = childBase.getSootClass();
+        final SootClass parentClass = ((RefType) parent).getSootClass();
+        if (canStoreClass(base, parentClass)) {
+          return true;
+        }
+
+        // If the parent is unrelated to x, this only works if some known concrete subclass of x is cast-compatible to
+        // the parent
+        Deque<SootClass> worklist = new ArrayDeque<SootClass>();
         if (base.isInterface()) {
           worklist.addAll(getAllImplementersOfInterface(base));
         } else {
           worklist.add(base);
         }
-        final SootClass parentClass = ((RefType) parent).getSootClass();
         {
           Set<SootClass> workset = new HashSet<>();
           SootClass cl;
@@ -375,7 +384,7 @@ public class FastHierarchy {
           return parent == cilArray;
         }
         // From Java Language Spec 2nd ed., Chapter 10, Arrays
-        return parent == rtObject || parent == rtSerializable || parent == rtCloneable;
+        return parent == rtObject || parent == rtSerializable || parent == rtCloneable || parent instanceof WeakObjectType;
       } else if (parent instanceof ArrayType) {
         // You can store a int[][] in a Object[]. Yuck!
         // Also, you can store a Interface[] in a Object[]

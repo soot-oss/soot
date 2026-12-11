@@ -22,7 +22,7 @@ package soot.util;
  * #L%
  */
 
-import heros.ThreadSafe;
+import com.google.errorprone.annotations.ThreadSafe;
 
 import java.util.HashMap;
 import java.util.Map;

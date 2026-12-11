@@ -125,7 +125,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		Composite wjapwjap_umtChild = wjapwjap_umtCreate(getPageContainer());
 		Composite wjapwjap_uftChild = wjapwjap_uftCreate(getPageContainer());
 		Composite wjapwjap_tqtChild = wjapwjap_tqtCreate(getPageContainer());
-		Composite wjapwjap_cggChild = wjapwjap_cggCreate(getPageContainer());
 		Composite wjapwjap_purityChild = wjapwjap_purityCreate(getPageContainer());
 		Composite sopsop_cpfChild = sopsop_cpfCreate(getPageContainer());
 		Composite jopjop_cseChild = jopjop_cseCreate(getPageContainer());
@@ -145,7 +144,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		Composite japjap_npcolorerChild = japjap_npcolorerCreate(getPageContainer());
 		Composite japjap_seaChild = japjap_seaCreate(getPageContainer());
 		Composite japjap_fieldrwChild = japjap_fieldrwCreate(getPageContainer());
-		Composite japjap_cgtaggerChild = japjap_cgtaggerCreate(getPageContainer());
 		Composite japjap_parityChild = japjap_parityCreate(getPageContainer());
 		Composite japjap_patChild = japjap_patCreate(getPageContainer());
 		Composite japjap_lvtaggerChild = japjap_lvtaggerCreate(getPageContainer());
@@ -213,6 +211,7 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		addToEnableGroup("jb", getjbpreserve_source_annotations_widget(), "preserve-source-annotations");
 		addToEnableGroup("jb", getjbstabilize_local_names_widget(), "stabilize-local-names");
 		addToEnableGroup("jb", getjbmodel_lambdametafactory_widget(), "model-lambdametafactory");
+		addToEnableGroup("jb", getjbmodel_lambdametafactory_namingstrategy_widget(), "model-lambdametafactory-namingstrategy");
 		getjbenabled_widget().getButton().addSelectionListener(this);
 		getjbuse_original_names_widget().getButton().addSelectionListener(this);
 		getjbuse_original_types_widget().getButton().addSelectionListener(this);
@@ -338,6 +337,7 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 
 		makeNewEnableGroup("cg");
 		addToEnableGroup("cg", getcgenabled_widget(), "enabled");
+		addToEnableGroup("cg", getcgadd_exception_edges_widget(), "add-exception-edges");
 		addToEnableGroup("cg", getcgsafe_forname_widget(), "safe-forname");
 		addToEnableGroup("cg", getcgsafe_newinstance_widget(), "safe-newinstance");
 		addToEnableGroup("cg", getcglibrary_widget(), "library");
@@ -349,6 +349,7 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		addToEnableGroup("cg", getcgtypes_for_invoke_widget(), "types-for-invoke");
 		addToEnableGroup("cg", getcgresolve_all_abstract_invokes_widget(), "resolve-all-abstract-invokes");
 		getcgenabled_widget().getButton().addSelectionListener(this);
+		getcgadd_exception_edges_widget().getButton().addSelectionListener(this);
 		getcgsafe_forname_widget().getButton().addSelectionListener(this);
 		getcgsafe_newinstance_widget().getButton().addSelectionListener(this);
 		getcgverbose_widget().getButton().addSelectionListener(this);
@@ -554,12 +555,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		addToEnableGroup("wjap", "wjap.tqt", getwjapwjap_tqtenabled_widget(), "enabled");
 		getwjapwjap_tqtenabled_widget().getButton().addSelectionListener(this);
 
-		makeNewEnableGroup("wjap", "wjap.cgg");
-		addToEnableGroup("wjap", "wjap.cgg", getwjapwjap_cggenabled_widget(), "enabled");
-		addToEnableGroup("wjap", "wjap.cgg", getwjapwjap_cggshow_lib_meths_widget(), "show-lib-meths");
-		getwjapwjap_cggenabled_widget().getButton().addSelectionListener(this);
-		getwjapwjap_cggshow_lib_meths_widget().getButton().addSelectionListener(this);
-
 		makeNewEnableGroup("wjap", "wjap.purity");
 		addToEnableGroup("wjap", "wjap.purity", getwjapwjap_purityenabled_widget(), "enabled");
 		addToEnableGroup("wjap", "wjap.purity", getwjapwjap_puritydump_summaries_widget(), "dump-summaries");
@@ -707,10 +702,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		addToEnableGroup("jap", "jap.fieldrw", getjapjap_fieldrwenabled_widget(), "enabled");
 		addToEnableGroup("jap", "jap.fieldrw", getjapjap_fieldrwthreshold_widget(), "threshold");
 		getjapjap_fieldrwenabled_widget().getButton().addSelectionListener(this);
-
-		makeNewEnableGroup("jap", "jap.cgtagger");
-		addToEnableGroup("jap", "jap.cgtagger", getjapjap_cgtaggerenabled_widget(), "enabled");
-		getjapjap_cgtaggerenabled_widget().getButton().addSelectionListener(this);
 
 		makeNewEnableGroup("jap", "jap.parity");
 		addToEnableGroup("jap", "jap.parity", getjapjap_parityenabled_widget(), "enabled");
@@ -883,12 +874,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		if (boolRes != defBoolRes) {
 			getConfig().put(getGeneral_Optionsverbose_widget().getAlias(), new Boolean(boolRes));
 		}
-		boolRes = getGeneral_Optionsinteractive_mode_widget().getButton().getSelection();
-		defBoolRes = false;
-
-		if (boolRes != defBoolRes) {
-			getConfig().put(getGeneral_Optionsinteractive_mode_widget().getAlias(), new Boolean(boolRes));
-		}
 		boolRes = getGeneral_Optionsunfriendly_mode_widget().getButton().getSelection();
 		defBoolRes = false;
 
@@ -966,12 +951,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 
 		if (boolRes != defBoolRes) {
 			getConfig().put(getInput_Optionsignore_classpath_errors_widget().getAlias(), new Boolean(boolRes));
-		}
-		boolRes = getInput_Optionsprocess_multiple_dex_widget().getButton().getSelection();
-		defBoolRes = true;
-
-		if (boolRes != defBoolRes) {
-			getConfig().put(getInput_Optionsprocess_multiple_dex_widget().getAlias(), new Boolean(boolRes));
 		}
 		boolRes = getInput_Optionssearch_dex_in_archives_widget().getButton().getSelection();
 		defBoolRes = false;
@@ -1320,6 +1299,11 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		if (boolRes != defBoolRes) {
 			getConfig().put(getjbmodel_lambdametafactory_widget().getAlias(), new Boolean(boolRes));
 		}
+		stringRes = getjbmodel_lambdametafactory_namingstrategy_widget().getSelectedAlias();
+
+		if (!stringRes.equals(defStringRes)) {
+			getConfig().put(getjbmodel_lambdametafactory_namingstrategy_widget().getAlias(), stringRes);
+		}
 		boolRes = getjbjb_dtrenabled_widget().getButton().getSelection();
 		defBoolRes = true;
 
@@ -1541,6 +1525,12 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 
 		if (boolRes != defBoolRes) {
 			getConfig().put(getcgenabled_widget().getAlias(), new Boolean(boolRes));
+		}
+		boolRes = getcgadd_exception_edges_widget().getButton().getSelection();
+		defBoolRes = false;
+
+		if (boolRes != defBoolRes) {
+			getConfig().put(getcgadd_exception_edges_widget().getAlias(), new Boolean(boolRes));
 		}
 		boolRes = getcgsafe_forname_widget().getButton().getSelection();
 		defBoolRes = false;
@@ -2364,18 +2354,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		if (boolRes != defBoolRes) {
 			getConfig().put(getwjapwjap_tqtenabled_widget().getAlias(), new Boolean(boolRes));
 		}
-		boolRes = getwjapwjap_cggenabled_widget().getButton().getSelection();
-		defBoolRes = false;
-
-		if (boolRes != defBoolRes) {
-			getConfig().put(getwjapwjap_cggenabled_widget().getAlias(), new Boolean(boolRes));
-		}
-		boolRes = getwjapwjap_cggshow_lib_meths_widget().getButton().getSelection();
-		defBoolRes = false;
-
-		if (boolRes != defBoolRes) {
-			getConfig().put(getwjapwjap_cggshow_lib_meths_widget().getAlias(), new Boolean(boolRes));
-		}
 		boolRes = getwjapwjap_purityenabled_widget().getButton().getSelection();
 		defBoolRes = false;
 
@@ -2676,12 +2654,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		if ((!(stringRes.equals(defStringRes))) && (stringRes != null) && (stringRes.length() != 0)) {
 			getConfig().put(getjapjap_fieldrwthreshold_widget().getAlias(), stringRes);
 		}
-		boolRes = getjapjap_cgtaggerenabled_widget().getButton().getSelection();
-		defBoolRes = false;
-
-		if (boolRes != defBoolRes) {
-			getConfig().put(getjapjap_cgtaggerenabled_widget().getAlias(), new Boolean(boolRes));
-		}
 		boolRes = getjapjap_parityenabled_widget().getButton().getSelection();
 		defBoolRes = false;
 
@@ -2933,6 +2905,12 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 
 		if (boolRes != defBoolRes) {
 			getConfig().put(getOutput_Attribute_Optionswrite_local_annotations_widget().getAlias(), new Boolean(boolRes));
+		}
+		boolRes = getOutput_Attribute_Optionssave_output_bytecode_offset_widget().getButton().getSelection();
+		defBoolRes = false;
+
+		if (boolRes != defBoolRes) {
+			getConfig().put(getOutput_Attribute_Optionssave_output_bytecode_offset_widget().getAlias(), new Boolean(boolRes));
 		}
 		boolRes = getAnnotation_Optionsannot_purity_widget().getButton().getSelection();
 		defBoolRes = false;
@@ -3474,16 +3452,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 			subSectParent = wjap_wjap_tqt_branch;
 			
 			
-			SootOption wjap_wjap_cgg_branch = new SootOption("Call Graph Grapher", "wjapwjap_cgg");
-			subParent.addChild(wjap_wjap_cgg_branch);
-
-
-			
-
-			
-			subSectParent = wjap_wjap_cgg_branch;
-			
-			
 			SootOption wjap_wjap_purity_branch = new SootOption("Purity Analysis [AM]", "wjapwjap_purity");
 			subParent.addChild(wjap_wjap_purity_branch);
 
@@ -3714,16 +3682,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 
 			
 			subSectParent = jap_jap_fieldrw_branch;
-			
-			
-			SootOption jap_jap_cgtagger_branch = new SootOption("Call Graph Tagger", "japjap_cgtagger");
-			subParent.addChild(jap_jap_cgtagger_branch);
-
-
-			
-
-			
-			subSectParent = jap_jap_cgtagger_branch;
 			
 			
 			SootOption jap_jap_parity_branch = new SootOption("Parity Tagger", "japjap_parity");
@@ -4013,16 +3971,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		return General_Optionsverbose_widget;
 	}	
 	
-	private BooleanOptionWidget General_Optionsinteractive_mode_widget;
-	
-	private void setGeneral_Optionsinteractive_mode_widget(BooleanOptionWidget widget) {
-		General_Optionsinteractive_mode_widget = widget;
-	}
-	
-	public BooleanOptionWidget getGeneral_Optionsinteractive_mode_widget() {
-		return General_Optionsinteractive_mode_widget;
-	}	
-	
 	private BooleanOptionWidget General_Optionsunfriendly_mode_widget;
 	
 	private void setGeneral_Optionsunfriendly_mode_widget(BooleanOptionWidget widget) {
@@ -4153,16 +4101,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 	
 	public BooleanOptionWidget getInput_Optionsignore_classpath_errors_widget() {
 		return Input_Optionsignore_classpath_errors_widget;
-	}	
-	
-	private BooleanOptionWidget Input_Optionsprocess_multiple_dex_widget;
-	
-	private void setInput_Optionsprocess_multiple_dex_widget(BooleanOptionWidget widget) {
-		Input_Optionsprocess_multiple_dex_widget = widget;
-	}
-	
-	public BooleanOptionWidget getInput_Optionsprocess_multiple_dex_widget() {
-		return Input_Optionsprocess_multiple_dex_widget;
 	}	
 	
 	private BooleanOptionWidget Input_Optionssearch_dex_in_archives_widget;
@@ -4789,6 +4727,18 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		return jbmodel_lambdametafactory_widget;
 	}	
 	
+	
+	private MultiOptionWidget jbmodel_lambdametafactory_namingstrategy_widget;
+	
+	private void setjbmodel_lambdametafactory_namingstrategy_widget(MultiOptionWidget widget) {
+		jbmodel_lambdametafactory_namingstrategy_widget = widget;
+	}
+	
+	public MultiOptionWidget getjbmodel_lambdametafactory_namingstrategy_widget() {
+		return jbmodel_lambdametafactory_namingstrategy_widget;
+	}	
+	
+	
 	private BooleanOptionWidget jbjb_dtrenabled_widget;
 	
 	private void setjbjb_dtrenabled_widget(BooleanOptionWidget widget) {
@@ -5157,6 +5107,16 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 	
 	public BooleanOptionWidget getcgenabled_widget() {
 		return cgenabled_widget;
+	}	
+	
+	private BooleanOptionWidget cgadd_exception_edges_widget;
+	
+	private void setcgadd_exception_edges_widget(BooleanOptionWidget widget) {
+		cgadd_exception_edges_widget = widget;
+	}
+	
+	public BooleanOptionWidget getcgadd_exception_edges_widget() {
+		return cgadd_exception_edges_widget;
 	}	
 	
 	private BooleanOptionWidget cgsafe_forname_widget;
@@ -6599,26 +6559,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		return wjapwjap_tqtenabled_widget;
 	}	
 	
-	private BooleanOptionWidget wjapwjap_cggenabled_widget;
-	
-	private void setwjapwjap_cggenabled_widget(BooleanOptionWidget widget) {
-		wjapwjap_cggenabled_widget = widget;
-	}
-	
-	public BooleanOptionWidget getwjapwjap_cggenabled_widget() {
-		return wjapwjap_cggenabled_widget;
-	}	
-	
-	private BooleanOptionWidget wjapwjap_cggshow_lib_meths_widget;
-	
-	private void setwjapwjap_cggshow_lib_meths_widget(BooleanOptionWidget widget) {
-		wjapwjap_cggshow_lib_meths_widget = widget;
-	}
-	
-	public BooleanOptionWidget getwjapwjap_cggshow_lib_meths_widget() {
-		return wjapwjap_cggshow_lib_meths_widget;
-	}	
-	
 	private BooleanOptionWidget wjapwjap_purityenabled_widget;
 	
 	private void setwjapwjap_purityenabled_widget(BooleanOptionWidget widget) {
@@ -7123,16 +7063,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 	}
 	
 	
-	private BooleanOptionWidget japjap_cgtaggerenabled_widget;
-	
-	private void setjapjap_cgtaggerenabled_widget(BooleanOptionWidget widget) {
-		japjap_cgtaggerenabled_widget = widget;
-	}
-	
-	public BooleanOptionWidget getjapjap_cgtaggerenabled_widget() {
-		return japjap_cgtaggerenabled_widget;
-	}	
-	
 	private BooleanOptionWidget japjap_parityenabled_widget;
 	
 	private void setjapjap_parityenabled_widget(BooleanOptionWidget widget) {
@@ -7565,6 +7495,16 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		return Output_Attribute_Optionswrite_local_annotations_widget;
 	}	
 	
+	private BooleanOptionWidget Output_Attribute_Optionssave_output_bytecode_offset_widget;
+	
+	private void setOutput_Attribute_Optionssave_output_bytecode_offset_widget(BooleanOptionWidget widget) {
+		Output_Attribute_Optionssave_output_bytecode_offset_widget = widget;
+	}
+	
+	public BooleanOptionWidget getOutput_Attribute_Optionssave_output_bytecode_offset_widget() {
+		return Output_Attribute_Optionssave_output_bytecode_offset_widget;
+	}	
+	
 	private BooleanOptionWidget Annotation_Optionsannot_purity_widget;
 	
 	private void setAnnotation_Optionsannot_purity_widget(BooleanOptionWidget widget) {
@@ -7713,17 +7653,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		}
 
 		setGeneral_Optionsverbose_widget(new BooleanOptionWidget(editGroupGeneral_Options, SWT.NONE, new OptionData("Verbose", "", "","v verbose", "\nProvide detailed information about what Soot is doing as it \nruns.", defaultBool)));
-
-		defKey = ""+" "+""+" "+"interactive-mode";
-		defKey = defKey.trim();
-
-		if (isInDefList(defKey)) {
-			defaultBool = getBoolDef(defKey);	
-		} else {
-			defaultBool = false;
-		}
-
-		setGeneral_Optionsinteractive_mode_widget(new BooleanOptionWidget(editGroupGeneral_Options, SWT.NONE, new OptionData("Interactive Mode", "", "","interactive-mode", "\nRuns interactively, with Soot providing detailed information as \nit iterates through intra-procedural analyses.", defaultBool)));
 
 		defKey = ""+" "+""+" "+"unfriendly-mode";
 		defKey = defKey.trim();
@@ -7898,17 +7827,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		}
 
 		setInput_Optionsignore_classpath_errors_widget(new BooleanOptionWidget(editGroupInput_Options, SWT.NONE, new OptionData("Ignore classpath error", "", "","ice ignore-classpath-errors", "\nNormally, Soot throws an exception when an invalid classpath \nentry is detected. To instead silently ignore such errors, \nenable this option.", defaultBool)));
-
-		defKey = ""+" "+""+" "+"process-multiple-dex";
-		defKey = defKey.trim();
-
-		if (isInDefList(defKey)) {
-			defaultBool = getBoolDef(defKey);	
-		} else {
-			defaultBool = true;
-		}
-
-		setInput_Optionsprocess_multiple_dex_widget(new BooleanOptionWidget(editGroupInput_Options, SWT.NONE, new OptionData("Process all DEX files in APK", "", "","process-multiple-dex", "\nAndroid APKs can have more than one default classes.dex. By \ndefault Soot loads only classes from the default one. This \noption enables loading of all DEX files from an APK.", defaultBool)));
 
 		defKey = ""+" "+""+" "+"search-dex-in-archives";
 		defKey = defKey.trim();
@@ -8137,7 +8055,7 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 			defaultString = "";
 		}
 
-		setInput_Optionssoot_classpath_widget(new StringOptionWidget(editGroupInput_Options, SWT.NONE, new OptionData("Soot Classpath",  "", "","cp soot-class-path soot-classpath", "\nUse PATH as the list of directories in which Soot should search \nfor classes. PATH should be a series of directories, separated \nby the path separator character for your system. If no classpath \nis set on the command line, but the system property \nsoot.class.path has been set, Soot uses its value as the \nclasspath. If neither the command line nor the system properties \nspecify a Soot classpath, Soot falls back on a default classpath \nconsisting of the value of the system property java.class.path \nfollowed java.home/lib/rt.jar, where java.home stands for the \ncontents of the system property java.home and / stands for the \nsystem file separator.", defaultString)));
+		setInput_Optionssoot_classpath_widget(new StringOptionWidget(editGroupInput_Options, SWT.NONE, new OptionData("Soot Classpath",  "", "","cp soot-class-path soot-classpath", "\nUse PATH as the list of directories in which Soot should search \nfor classes. PATH should be a series of directories, separated \nby the path separator character for your system. If no classpath \nis set on the command line, but the system property \nsoot.class.path has been set, Soot uses its value as the \nclasspath. If neither the command line nor the system properties \nspecify a Soot classpath, Soot falls back on a default classpath \nconsisting of the value of the system property java.class.path \nfollowed java.home /lib/rt.jar, where java.home stands for the \ncontents of the system property java.home and / stands for the \nsystem file separator.", defaultString)));
 		
 
 		defKey = ""+" "+""+" "+"soot-modulepath";
@@ -8161,7 +8079,7 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 			defaultString = "";
 		}
 
-		setInput_Optionsdotnet_nativehost_path_widget(new StringOptionWidget(editGroupInput_Options, SWT.NONE, new OptionData("Dotnet NativeHost Path",  "", "","dotnet-nativehost-path", "\nUse dotnet-nativehost-path to load the NativeHost library which \nis needed for soot.dotnet.", defaultString)));
+		setInput_Optionsdotnet_nativehost_path_widget(new StringOptionWidget(editGroupInput_Options, SWT.NONE, new OptionData("Dotnet NativeHost Path",  "", "","dotnet-nativehost-path", "\nUse dotnet-nativehost-path to load the NativeHost library which \nis needed for soot.dotnet. The value may point to the library \nitself or to the directory containing it. If it is not set, Soot \nuses the .NET wrapper bundled into its own jar and extracts it \nto a temporary directory. The system property \nsoot.dotnet.wrapper.path and the environment variable \nSOOT_DOTNET_WRAPPER are consulted as further fallbacks.", defaultString)));
 		
 
 		defKey = ""+" "+""+" "+"virtualedges-path";
@@ -8506,7 +8424,7 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 			defaultString = "";
 		}
 
-		setOutput_Optionsdump_body_widget(new ListOptionWidget(editGroupOutput_Options, SWT.NONE, new OptionData("Body Dumping Phases",  "", "","dump-body", "\nSpecify that PHASENAME is one of the phases to be dumped. For \nexample -dump-body jb -dump-body jb.a would dump each method \nbefore and after the jb and jb.a phases. The pseudo phase name \n``ALL'' causes all phases to be dumped. Output files appear in \nsubdirectories under the soot output directory, with names like \nclassName/methodSignature/phasename-graphType-number.in and \nclassName/methodSignature/phasename-graphType-number.out. The \n``in'' and ``out'' suffixes distinguish the internal \nrepresentations of the method before and after the phase \nexecuted.", defaultString)));
+		setOutput_Optionsdump_body_widget(new ListOptionWidget(editGroupOutput_Options, SWT.NONE, new OptionData("Body Dumping Phases",  "", "","dump-body", "\nSpecify that PHASENAME is one of the phases to be dumped. For \nexample -dump-body jb -dump-body jb.a would dump each method \nbefore and after the jb and jb.a phases. The pseudo phase name \n``ALL'' causes all phases to be dumped. Output files appear in \nsubdirectories under the soot output directory, with names like \nclassName / methodSignature / phasename - graphType - number .in \nand className / methodSignature / phasename - graphType - number \n.out. The ``in'' and ``out'' suffixes distinguish the internal \nrepresentations of the method before and after the phase \nexecuted.", defaultString)));
 		
 
 		defKey = ""+" "+""+" "+"dump-cfg";
@@ -8518,7 +8436,7 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 			defaultString = "";
 		}
 
-		setOutput_Optionsdump_cfg_widget(new ListOptionWidget(editGroupOutput_Options, SWT.NONE, new OptionData("CFG Dumping Phases",  "", "","dump-cfg", "\nSpecify that any control flow graphs constructed during the \nPHASENAME phases should be dumped. For example -dump-cfg jb \n-dump-cfg bb.lso would dump all CFGs constructed during the jb \nand bb.lso phases. The pseudo phase name ``ALL'' causes CFGs \nconstructed in all phases to be dumped. The control flow graphs \nare dumped in the form of a file containing input to dot graph \nvisualization tool. Output dot files are stored beneath the soot \noutput directory, in files with names like: \nclassName/methodSignature/phasename-graphType-number.dot, where \nnumber serves to distinguish graphs in phases that produce more \nthan one (for example, the Aggregator may produce multiple \nExceptionalUnitGraphs).", defaultString)));
+		setOutput_Optionsdump_cfg_widget(new ListOptionWidget(editGroupOutput_Options, SWT.NONE, new OptionData("CFG Dumping Phases",  "", "","dump-cfg", "\nSpecify that any control flow graphs constructed during the \nPHASENAME phases should be dumped. For example -dump-cfg jb \n-dump-cfg bb.lso would dump all CFGs constructed during the jb \nand bb.lso phases. The pseudo phase name ``ALL'' causes CFGs \nconstructed in all phases to be dumped. The control flow graphs \nare dumped in the form of a file containing input to dot graph \nvisualization tool. Output dot files are stored beneath the soot \noutput directory, in files with names like: className / \nmethodSignature / phasename - graphType - number .dot, where \nnumber serves to distinguish graphs in phases that produce more \nthan one (for example, the Aggregator may produce multiple \nExceptionalUnitGraphs).", defaultString)));
 		
 
 		defKey = ""+" "+""+" "+"d output-dir";
@@ -8710,6 +8628,10 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 						"unit",
 						"\nSays that each statement in the intermediate representation may \nthrow those exception types associated with the corresponding \nJava bytecode instructions in the JVM Specification. The \nanalysis deals with each statement in isolation, without regard \nto the surrounding program.",
 						false),
+				new OptionData("Precise",
+						"precise",
+						"\nA variant of the Unit Throw Analysis which omits exceptions that \ncannot be thrown. For example, it utilizes a nullness analysis \nto exclude NullPointerException when the value cannot be null. \nNote that this analysis might be relatively slow due to the \noverhead of checking plausible exceptions.",
+						false),
 				new OptionData("Dalvik",
 						"dalvik",
 						"\nSpecialized throw analysis implementation that covers the \nsemantics of the Dalvik IR used for Android apps",
@@ -8891,6 +8813,30 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		}
 
 		setjbmodel_lambdametafactory_widget(new BooleanOptionWidget(editGroupjb, SWT.NONE, new OptionData("Model LambdaMetafactory", "p phase-option", "jb","model-lambdametafactory", "\nWhen the asm bytecode frontend is used and this option is set to \ntrue, Soot creates an implementation of the LambdaMetafactory \nfor each dynamic invoke and replaces the original dynamic invoke \nby a static invocation of the factory's bootstrap method. This \nallows the call-graph generation to find the lambda body \nreachable, i.e., call-graphs contain paths from the invocation \nof a functional interface to the lambda body implementing this \ninterface. Note that this procedure is not reversed when \nwriting-out. Therefore, written-out code will contain the \ncreated LambdaMetafactories and instrumented calls to the \ncorresponding bootstrap methods.", defaultBool)));
+
+		data = new OptionData [] {
+		
+				new OptionData("Default",
+						"default",
+						"\nCompatible with older soot versions. Generates names such as \nAnonymousFunction$lambda_foobar_0__0 when the method \nAnonymousFunction: int lambda$foobar$0(int,int) is called. The \nlast number as integer that increments every time a new Lambda \nclass is created, thus guaranteeing uniqueness. Note that this \ncounter makes the naming strategy potentially unstable across \nmultiple runs.",
+						false),
+				new OptionData("Bytecode Offset",
+						"bytecodeoffset",
+						"\nThis strategy requires the --keep-bytecode-offset option. \nCreates a name that is unique based on the calling function in a \nfomr that includes the class name and method subsignature as \nwell as the bytecode offset (relative to the start of the \nmethod). Example: public class AnonymousFunction { public static \ndouble foobar(String[] args, int x) { IntUnaryOperator f = (int \ny) -> x + y; return f.applyAsInt(2); } } For this example, this \nstrategy generates the class name \nAnonymousFunction_foobar_double_java_lang_String_array_int_1. \nUnlike the default strategy, this strategy remains stable across \ndifferent runs independent of thread interleavings.",
+						false),
+		};
+
+
+		setjbmodel_lambdametafactory_namingstrategy_widget(new MultiOptionWidget(editGroupjb, SWT.NONE, data, new OptionData("LambdaMetafactory Naming Strategy", "p phase-option", "jb","model-lambdametafactory-namingstrategy", "\nWhen the option for Model LambdaMetafactory is turned on, Soot \ngenerates a class to model each dynamic invocation call that is \nsemantically equivalent with the dynamic invoke. This options \nsets the naming strategy for these classes.")));
+
+		defKey = "p phase-option"+" "+"jb"+" "+"model-lambdametafactory-namingstrategy";
+		defKey = defKey.trim();
+
+		if (isInDefList(defKey)) {
+			defaultString = getStringDef(defKey);
+
+			getjbmodel_lambdametafactory_namingstrategy_widget().setDef(defaultString);
+		}
 
 
 		return editGroupjb;
@@ -9988,6 +9934,17 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		}
 
 		setcgenabled_widget(new BooleanOptionWidget(editGroupcg, SWT.NONE, new OptionData("Enabled", "p phase-option", "cg","enabled", "\n", defaultBool)));
+
+		defKey = "p phase-option"+" "+"cg"+" "+"add-exception-edges";
+		defKey = defKey.trim();
+
+		if (isInDefList(defKey)) {
+			defaultBool = getBoolDef(defKey);	
+		} else {
+			defaultBool = false;
+		}
+
+		setcgadd_exception_edges_widget(new BooleanOptionWidget(editGroupcg, SWT.NONE, new OptionData("Add exception edges", "p phase-option", "cg","add-exception-edges", "\nThis option creates edges to JVM induced exceptions. As an \nexample, consider a program call to x.foo() when the variable x \nmight be null. In this case, the JVM might create a \nNullPointerException at runtime and thus could call a \nconstructor of the NullPointerException class. When this option \nis enabled, we use the default throw analysis (see the Default \nThrowAnalysis option) to determine all possible exceptions and \nintroduce call edges to each possible constructor of each \nexception.", defaultBool)));
 
 		defKey = "p phase-option"+" "+"cg"+" "+"safe-forname";
 		defKey = defKey.trim();
@@ -12877,58 +12834,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 
 
 
-	private Composite wjapwjap_cggCreate(Composite parent) {
-		String defKey;
-		String defaultString;
-		boolean defaultBool = false;
-	    String defaultArray;
-       
-		Group editGroupwjapwjap_cgg = new Group(parent, SWT.NONE);
-		GridLayout layout = new GridLayout();
-		editGroupwjapwjap_cgg.setLayout(layout);
-	
-	 	editGroupwjapwjap_cgg.setText("Call Graph Grapher");
-	 	
-		editGroupwjapwjap_cgg.setData("id", "wjapwjap_cgg");
-		
-		String descwjapwjap_cgg = "Creates graphical call graph.";	
-		if (descwjapwjap_cgg.length() > 0) {
-			Label descLabelwjapwjap_cgg = new Label(editGroupwjapwjap_cgg, SWT.WRAP);
-			descLabelwjapwjap_cgg.setText(descwjapwjap_cgg);
-		}
-		OptionData [] data;	
-		
-		
-		
-
-		defKey = "p phase-option"+" "+"wjap.cgg"+" "+"enabled";
-		defKey = defKey.trim();
-
-		if (isInDefList(defKey)) {
-			defaultBool = getBoolDef(defKey);	
-		} else {
-			defaultBool = false;
-		}
-
-		setwjapwjap_cggenabled_widget(new BooleanOptionWidget(editGroupwjapwjap_cgg, SWT.NONE, new OptionData("Enabled", "p phase-option", "wjap.cgg","enabled", "\n", defaultBool)));
-
-		defKey = "p phase-option"+" "+"wjap.cgg"+" "+"show-lib-meths";
-		defKey = defKey.trim();
-
-		if (isInDefList(defKey)) {
-			defaultBool = getBoolDef(defKey);	
-		} else {
-			defaultBool = false;
-		}
-
-		setwjapwjap_cggshow_lib_meths_widget(new BooleanOptionWidget(editGroupwjapwjap_cgg, SWT.NONE, new OptionData("Show Library Methods", "p phase-option", "wjap.cgg","show-lib-meths", "\n", defaultBool)));
-
-
-		return editGroupwjapwjap_cgg;
-	}
-
-
-
 	private Composite wjapwjap_purityCreate(Composite parent) {
 		String defKey;
 		String defaultString;
@@ -14247,47 +14152,6 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 
 
 
-	private Composite japjap_cgtaggerCreate(Composite parent) {
-		String defKey;
-		String defaultString;
-		boolean defaultBool = false;
-	    String defaultArray;
-       
-		Group editGroupjapjap_cgtagger = new Group(parent, SWT.NONE);
-		GridLayout layout = new GridLayout();
-		editGroupjapjap_cgtagger.setLayout(layout);
-	
-	 	editGroupjapjap_cgtagger.setText("Call Graph Tagger");
-	 	
-		editGroupjapjap_cgtagger.setData("id", "japjap_cgtagger");
-		
-		String descjapjap_cgtagger = "Call graph tagger";	
-		if (descjapjap_cgtagger.length() > 0) {
-			Label descLabeljapjap_cgtagger = new Label(editGroupjapjap_cgtagger, SWT.WRAP);
-			descLabeljapjap_cgtagger.setText(descjapjap_cgtagger);
-		}
-		OptionData [] data;	
-		
-		
-		
-
-		defKey = "p phase-option"+" "+"jap.cgtagger"+" "+"enabled";
-		defKey = defKey.trim();
-
-		if (isInDefList(defKey)) {
-			defaultBool = getBoolDef(defKey);	
-		} else {
-			defaultBool = false;
-		}
-
-		setjapjap_cgtaggerenabled_widget(new BooleanOptionWidget(editGroupjapjap_cgtagger, SWT.NONE, new OptionData("Enabled", "p phase-option", "jap.cgtagger","enabled", "\n", defaultBool)));
-
-
-		return editGroupjapjap_cgtagger;
-	}
-
-
-
 	private Composite japjap_parityCreate(Composite parent) {
 		String defKey;
 		String defaultString;
@@ -15541,6 +15405,17 @@ public class PhaseOptionsDialog extends AbstractOptionsDialog implements Selecti
 		}
 
 		setOutput_Attribute_Optionswrite_local_annotations_widget(new BooleanOptionWidget(editGroupOutput_Attribute_Options, SWT.NONE, new OptionData("Write Out Local Annotations", "", "","write-local-annotations", "\nWrite out debug tables to indicate which register maps to which \nvariable in the Jimple code.", defaultBool)));
+
+		defKey = ""+" "+""+" "+"save-offset save-output-bytecode-offset";
+		defKey = defKey.trim();
+
+		if (isInDefList(defKey)) {
+			defaultBool = getBoolDef(defKey);	
+		} else {
+			defaultBool = false;
+		}
+
+		setOutput_Attribute_Optionssave_output_bytecode_offset_widget(new BooleanOptionWidget(editGroupOutput_Attribute_Options, SWT.NONE, new OptionData("Output Bytecode Offset", "", "","save-offset save-output-bytecode-offset", "\nWhen this option is activated, Soot keeps track of which \nstatement corresponds to which bytecode offset when writing the \noutput. It then inserts the bytecode offset w.r.t. the output \nfile as tags to the IR", defaultBool)));
 
 
 		return editGroupOutput_Attribute_Options;

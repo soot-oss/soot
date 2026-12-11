@@ -80,6 +80,7 @@ import soot.jimple.Stmt;
 import soot.jimple.toolkits.typing.Util;
 import soot.jimple.toolkits.typing.fast.UseChecker.UseCheckerCache;
 import soot.options.JBTROptions;
+import soot.tagkit.TagManager;
 import soot.toolkits.scalar.LocalDefs;
 import soot.util.HashMultiMap;
 import soot.util.MultiMap;
@@ -118,6 +119,7 @@ public class TypeResolver {
   private final LocalGenerator localGenerator;
   private final UseCheckerCache useCheckerCache;
   private final JBTROptions opt;
+  private final TagManager tagManager = TagManager.v();
 
   private MultiMap<Local, Unit> localToUses;
 
@@ -344,7 +346,9 @@ public class TypeResolver {
            */
           vold = localGenerator.generateLocal(t);
           this.tg.set(vold, t);
-          this.jb.getUnits().insertBefore(Jimple.v().newAssignStmt(vold, op), Util.findFirstNonIdentityUnit(this.jb, stmt));
+          AssignStmt newU = Jimple.v().newAssignStmt(vold, op);
+          tagManager.copyLineTags(newU, stmt);
+          this.jb.getUnits().insertBefore(newU, Util.findFirstNonIdentityUnit(this.jb, stmt));
         }
         // Cast from the original type to the type that we use in the code
         return createCast(useType, stmt, vold, false);
@@ -437,6 +441,14 @@ public class TypeResolver {
         Type t = tg.get(v);
         Type r = convert(t);
         if (r != null) {
+          if (tg instanceof PartialConstantTyping) {
+            PartialConstantTyping pct = (PartialConstantTyping) tg;
+            // Constant typings shadow the inner typing, so update them as well. Otherwise the
+            // conversion is undone on the next access and the outer loop never terminates.
+            if (pct.getConstantTypings().containsKey(v)) {
+              pct.setConstantTyping(v, r);
+            }
+          }
           tg.set(v, r);
           conversionsPending = true;
         }
@@ -676,6 +688,9 @@ public class TypeResolver {
           if (t != null) {
             simple.set(i);
             wl.clear(i);
+            for (BitSet bs : this.depends.values()) {
+              bs.clear(i);
+            }
             ((PartialConstantTyping) tg).setConstantTyping(v, t);
             continue;
           }
@@ -693,6 +708,9 @@ public class TypeResolver {
                   ((PartialConstantTyping) tg).setConstantTyping(v, d.iterator().next());
                   simple.set(i);
                   wl.clear(i);
+                  for (BitSet bs : this.depends.values()) {
+                    bs.clear(i);
+                  }
                 }
               }
             }
@@ -763,6 +781,17 @@ public class TypeResolver {
           boolean addFirstDecision = false;
 
           lcas = reduceToAllowedTypesForLocal(lcas, v);
+          if (lcas.size() > 1) {
+            // If the local already has one of the allowed types, keep it. Otherwise the solver
+            // would switch back and forth between equally valid candidates on every worklist
+            // iteration, cloning the typing each time and eventually running out of memory.
+            for (Type allowed : lcas) {
+              if (typesEqual(allowed, told)) {
+                lcas = Collections.singleton(told);
+                break;
+              }
+            }
+          }
           if (!opt.use_precise_typing() && lcas.size() > 1) {
             BitSet dependsV = this.depends.get(v);
             if (dependsV == null) {

@@ -22,8 +22,6 @@ package soot.jimple.toolkits.callgraph;
  * #L%
  */
 
-import com.google.common.collect.Iterables;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -38,6 +36,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -53,12 +52,18 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+import soot.ArrayType;
 import soot.Body;
+import soot.FastHierarchy;
 import soot.Kind;
 import soot.MethodSubSignature;
 import soot.ModuleUtil;
 import soot.RefType;
 import soot.Scene;
+import soot.SootClass;
+import soot.SootMethod;
+import soot.SootMethodRef;
+import soot.Type;
 import soot.Value;
 import soot.jimple.InstanceInvokeExpr;
 import soot.jimple.InvokeExpr;
@@ -69,7 +74,7 @@ import soot.util.StringNumberer;
 /**
  * Utility class used by {@link OnFlyCallGraphBuilder} for finding functions at which to place virtual callgraph edges.
  * Function signatures are configurable in {@link #SUMMARIESFILE}.
- * 
+ *
  * @author Julius Naeumann
  */
 public class VirtualEdgesSummaries {
@@ -77,9 +82,45 @@ public class VirtualEdgesSummaries {
 
   private static final String SUMMARIESFILE = "virtualedges.xml";
 
-  protected final HashMap<MethodSubSignature, VirtualEdge> instanceinvokeEdges = new LinkedHashMap<>();
+  private class InstanceInvokeEdges {
+    private ArrayList<VirtualEdge> edges = new ArrayList<>();
+
+    public VirtualEdge matchEdge(RefType type) {
+      FastHierarchy fh = Scene.v().getOrMakeFastHierarchy();
+      VirtualEdge edge = null;
+      boolean isOriginal = true;
+      for (VirtualEdge p : edges) {
+        final InstanceinvokeSource src = (InstanceinvokeSource) p.source;
+        final RefType edgeType = src.declaringType;
+        if (!edgeType.hasSootClass()) {
+          continue;
+        }
+        SootClass cl = edgeType.getSootClass();
+        if (cl.resolvingLevel() >= SootClass.HIERARCHY && fh.canStoreType(type, edgeType)) {
+          if (edge == null) {
+            edge = p;
+          } else {
+            if (isOriginal) {
+              //clone
+              edge = new VirtualEdge(edge.getEdgeType(), src, new HashSet<>(edge.getTargets()));
+              isOriginal = false;
+            }
+            edge.targets.addAll(p.targets);
+          }
+        }
+      }
+      return edge;
+    }
+
+    public void compact() {
+      edges.trimToSize();
+    }
+  }
+
+  protected final HashMap<MethodSubSignature, InstanceInvokeEdges> instanceinvokeEdges = new LinkedHashMap<>();
   protected final HashMap<String, VirtualEdge> staticinvokeEdges = new LinkedHashMap<>();
 
+  protected final Map<Kind, RefType> requiredTypeByKind = new HashMap<>();
   private static final Logger logger = LoggerFactory.getLogger(VirtualEdgesSummaries.class);
 
   /**
@@ -114,7 +155,7 @@ public class VirtualEdgesSummaries {
 
   /**
    * Creates a new instance of the {@link VirtualEdgesSummaries} class and loads the summaries from the given input file
-   * 
+   *
    * @param summariesFile
    *          The file from which to load the virtual edge summaries
    */
@@ -128,7 +169,7 @@ public class VirtualEdgesSummaries {
 
   /**
    * Loads the edge summaries from the given stream
-   * 
+   *
    * @param in
    *          The {@link InputStream} from which to load the summaries
    * @throws SAXException
@@ -165,6 +206,11 @@ public class VirtualEdgesSummaries {
             edg.edgeType = Kind.GENERIC_FAKE;
             break;
         }
+
+        String requiredTypeAttr = edge.getAttribute("requiredType");
+        if (requiredTypeAttr != null && !requiredTypeAttr.isEmpty()) {
+          requiredTypeByKind.put(edg.edgeType, RefType.v(requiredTypeAttr));
+        }
         edg.source = parseEdgeSource((Element) (edge.getElementsByTagName("source").item(0)));
         edg.targets = new HashSet<VirtualEdgeTarget>();
         Element targetsElement = (Element) edge.getElementsByTagName("targets").item(0);
@@ -182,17 +228,14 @@ public class VirtualEdgesSummaries {
         }
       }
     }
+    compact();
     logger.debug("Found {} instanceinvoke, {} staticinvoke edge descriptions", instanceinvokeEdges.size(),
         staticinvokeEdges.size());
   }
 
   protected void addInstanceInvoke(VirtualEdge edg, MethodSubSignature subsig) {
-    VirtualEdge existing = instanceinvokeEdges.get(subsig);
-    if (existing != null) {
-      existing.targets.addAll(edg.targets);
-    } else {
-      instanceinvokeEdges.put(subsig, edg);
-    }
+    InstanceInvokeEdges e = instanceinvokeEdges.computeIfAbsent(subsig, (x) -> new InstanceInvokeEdges());
+    e.edges.add(edg);
   }
 
   public VirtualEdgesSummaries(Collection<VirtualEdge> edges) {
@@ -204,6 +247,13 @@ public class VirtualEdgesSummaries {
         StaticinvokeSource stat = (StaticinvokeSource) vi.source;
         staticinvokeEdges.put(stat.signature, vi);
       }
+    }
+    compact();
+  }
+
+  private void compact() {
+    for (InstanceInvokeEdges edges : instanceinvokeEdges.values()) {
+      edges.compact();
     }
   }
 
@@ -217,7 +267,13 @@ public class VirtualEdgesSummaries {
     Element root = document.createElement("virtualedges");
     document.appendChild(root);
 
-    for (VirtualEdge edge : Iterables.concat(instanceinvokeEdges.values(), staticinvokeEdges.values())) {
+    for (InstanceInvokeEdges i : instanceinvokeEdges.values()) {
+      for (VirtualEdge edge : i.edges) {
+        Node e = edgeToXML(document, edge);
+        root.appendChild(e);
+      }
+    }
+    for (VirtualEdge edge : staticinvokeEdges.values()) {
       Node e = edgeToXML(document, edge);
       root.appendChild(e);
     }
@@ -301,8 +357,37 @@ public class VirtualEdgesSummaries {
     return target;
   }
 
-  public VirtualEdge getVirtualEdgesMatchingSubSig(MethodSubSignature subsig) {
-    return instanceinvokeEdges.get(subsig);
+  public VirtualEdge getVirtualEdgesMatchingSubSig(Type type, MethodSubSignature subsig) {
+    RefType rt;
+    if (type instanceof ArrayType) {
+      rt = Scene.v().getObjectType();
+    } else if (type instanceof RefType) {
+      rt = (RefType) type;
+    } else {
+      //primtype
+      return null;
+    }
+    InstanceInvokeEdges i = instanceinvokeEdges.get(subsig);
+    if (i == null) {
+      return null;
+    }
+    if (rt.hasSootClass() && rt.getSootClass().isApplicationClass()) {
+      final Scene sc = Scene.v();
+      SootMethodRef mr = sc.makeMethodRef(rt.getSootClass(), subsig, true);
+      for (SootMethod r : sc.getOrMakeFastHierarchy().resolveAbstractDispatch(rt.getSootClass(), mr)) {
+        if (!r.getDeclaringClass().isApplicationClass()) {
+          //One non-application class may be called -> we should assume virtual edges
+          return i.matchEdge(rt);
+        }
+      }
+      //We have the real code, no need to use virtual edges
+      return null;
+    }
+    return i.matchEdge(rt);
+  }
+
+  public RefType getRequiredType(Kind kind) {
+    return requiredTypeByKind.get(kind);
   }
 
   public VirtualEdge getVirtualEdgesMatchingFunction(String signature) {
@@ -310,14 +395,15 @@ public class VirtualEdgesSummaries {
   }
 
   private static VirtualEdgeSource parseEdgeSource(Element source) {
-    switch (source.getAttribute("invoketype")) {
+    String invokeType = source.getAttribute("invoketype");
+    switch (invokeType) {
       case "instance":
         RefType dClass = getDeclaringClassType(source);
         return new InstanceinvokeSource(dClass, source.getAttribute("subsignature"));
       case "static":
         return new StaticinvokeSource(source.getAttribute("signature"));
       default:
-        return null;
+        throw new RuntimeException(String.format("Invalid invoke type %s", invokeType));
     }
   }
 
@@ -490,20 +576,23 @@ public class VirtualEdgesSummaries {
     /**
      * Creates a new instance of the {@link InstanceinvokeSource} class based on a method that is being invoked on the
      * current object instance
-     * 
+     *
      * @param declaringType
      *          A type where the method with the subsignature is declared.
      * @param subSignature
      *          The subsignature of the method that is invoked
      */
     public InstanceinvokeSource(RefType declaringType, String subSignature) {
+      if (declaringType == null) {
+        throw new IllegalArgumentException("Declaring type is null");
+      }
       this.subSignature = new MethodSubSignature(Scene.v().getSubSigNumberer().findOrAdd(subSignature));
       this.declaringType = declaringType;
     }
 
     /**
      * Convenience constructor that extracts the subsignature of the callee from a call site statement
-     * 
+     *
      * @param invokeStmt
      *          The statement at the call site
      */
@@ -567,7 +656,7 @@ public class VirtualEdgesSummaries {
 
   /**
    * Abstract base class for all virtual edge targets.
-   * 
+   *
    * @author Steven Arzt
    *
    */
@@ -616,7 +705,7 @@ public class VirtualEdgesSummaries {
    * A deferred edge target models cases in which a call does not immediately invoke the callback, but instead returns an
    * object on which a callback an be invoked later.
    * </p>
-   * 
+   *
    * <pre>
    * List<String> l = ...
    * Spliterator<String> split = l.spliterator();
@@ -647,12 +736,12 @@ public class VirtualEdgesSummaries {
    * <p>
    * The target of a PAG or callgraph edge that corresponds to the immediate execution of a method.
    * </p>
-   * 
+   *
    * <p>
    * The method can either be specified directly, or indirectly by following a chain obf subsequent calls, which is modeled
    * by the respective derived classes of this abstract base class.
    * </p>
-   * 
+   *
    */
   public static abstract class InvocationVirtualEdgeTarget extends VirtualEdgeTarget {
 
@@ -694,7 +783,7 @@ public class VirtualEdgesSummaries {
 
     /**
      * Clones the edge, but with a potentially different arg index
-     * 
+     *
      * @param argIndex
      *          the arg index to set in the clone
      * @return the clone
@@ -853,7 +942,7 @@ public class VirtualEdgesSummaries {
      * Creates a new direct method invocation. The signature of this indirect target references a method that was called
      * earlier, and which received the object on which the callback is invoked. This constructor assumes that the earlier
      * method has created an object which is passed the current method as an argument.
-     * 
+     *
      * @param targetType
      *          The target type which declares the target method
      * @param targetMethod
@@ -868,7 +957,7 @@ public class VirtualEdgesSummaries {
 
     /**
      * Creates a new indirect target as an indirection from a method that was previously considered a source
-     * 
+     *
      * @param source
      *          The source from which to create the indirect target
      */
@@ -879,7 +968,7 @@ public class VirtualEdgesSummaries {
     /**
      * Creates a new direct method invocation. The signature of this indirect target references a method that was called
      * earlier, and which received the object on which the callback is invoked.
-     * 
+     *
      * @param targetType
      *          The target type which declares the target method
      * @param targetMethod
@@ -996,7 +1085,7 @@ public class VirtualEdgesSummaries {
 
     /**
      * Adds the given targets to this edge summary
-     * 
+     *
      * @param newTargets
      *          The targets to add
      */
@@ -1064,7 +1153,9 @@ public class VirtualEdgesSummaries {
 
   public Set<VirtualEdge> getAllVirtualEdges() {
     Set<VirtualEdge> allEdges = new HashSet<>(instanceinvokeEdges.size() + staticinvokeEdges.size());
-    allEdges.addAll(instanceinvokeEdges.values());
+    for (InstanceInvokeEdges f : instanceinvokeEdges.values()) {
+      allEdges.addAll(f.edges);
+    }
     allEdges.addAll(staticinvokeEdges.values());
     return allEdges;
   }

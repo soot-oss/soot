@@ -57,6 +57,9 @@ import soot.tagkit.FloatConstantValueTag;
 import soot.tagkit.InnerClassTag;
 import soot.tagkit.IntegerConstantValueTag;
 import soot.tagkit.LongConstantValueTag;
+import soot.tagkit.NestHostTag;
+import soot.tagkit.NestMembersTag;
+import soot.tagkit.PermittedSubclassesTag;
 import soot.tagkit.SignatureTag;
 import soot.tagkit.SourceFileTag;
 import soot.tagkit.StringConstantValueTag;
@@ -67,11 +70,12 @@ import soot.tagkit.Tag;
  *
  * @author Aaloan Miftah
  */
-public class SootClassBuilder extends ClassVisitor {
+public class SootClassBuilder extends ClassVisitor implements BytecodeOffsetReceiver {
 
   protected final SootClass klass;
   protected final Set<Type> deps;
   protected TagBuilder tb;
+  protected int byteCodeOffset = -1;
 
   /**
    * Constructs a new builder for the given {@link SootClass}.
@@ -260,6 +264,26 @@ public class SootClassBuilder extends ClassVisitor {
   }
 
   @Override
+  public void visitPermittedSubclass(String permittedSubclass) {
+    PermittedSubclassesTag p
+        = (PermittedSubclassesTag) klass.getOrComputeTag(PermittedSubclassesTag.NAME, () -> new PermittedSubclassesTag());
+    p.addPermittedSubClass(permittedSubclass);
+  }
+
+  @Override
+  public void visitNestHost(String nestHost) {
+    // JEP 181 (Nest-Based Access Control): record the host of the nest this class belongs to.
+    klass.addTag(new NestHostTag(nestHost));
+  }
+
+  @Override
+  public void visitNestMember(String nestMember) {
+    // JEP 181 (Nest-Based Access Control): record a member of the nest hosted by this class.
+    NestMembersTag t = (NestMembersTag) klass.getOrComputeTag(NestMembersTag.NAME, () -> new NestMembersTag());
+    t.addNestMember(nestMember);
+  }
+
+  @Override
   public ModuleVisitor visitModule(String name, int access, String version) {
     return new SootModuleInfoBuilder(name, (SootModuleInfo) this.klass, this);
   }
@@ -278,5 +302,18 @@ public class SootClassBuilder extends ClassVisitor {
     } else {
       return RefType.v(className);
     }
+  }
+
+  @Override
+  public void bytecodeOffsetChanged(int bytecodeOffset) {
+    this.byteCodeOffset = bytecodeOffset;
+  }
+  
+  /**
+   * Returns the current bytecode offset relative to the start of the method
+   * @return the bytecode offset
+   */
+  public int getCurrentBytecodeOffset() {
+    return byteCodeOffset;
   }
 }

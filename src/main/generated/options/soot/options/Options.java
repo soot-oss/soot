@@ -117,10 +117,11 @@ public class Options extends OptionsBase {
     public static final int field_type_mismatches_MAX = 3;
     public static final int throw_analysis_pedantic = 1;
     public static final int throw_analysis_unit = 2;
-    public static final int throw_analysis_dalvik = 3;
-    public static final int throw_analysis_dotnet = 4;
-    public static final int throw_analysis_auto_select = 5;
-    public static final int throw_analysis_MAX = 5;
+    public static final int throw_analysis_precise = 3;
+    public static final int throw_analysis_dalvik = 4;
+    public static final int throw_analysis_dotnet = 5;
+    public static final int throw_analysis_auto_select = 6;
+    public static final int throw_analysis_MAX = 6;
     public static final int check_init_throw_analysis_auto = 1;
     public static final int check_init_throw_analysis_pedantic = 2;
     public static final int check_init_throw_analysis_unit = 3;
@@ -182,10 +183,6 @@ public class Options extends OptionsBase {
                     || option.equals("verbose")
             )
                 verbose = true;
-            else if (false
-                    || option.equals("interactive-mode")
-            )
-                interactive_mode = true;
             else if (false
                     || option.equals("unfriendly-mode")
             )
@@ -289,10 +286,6 @@ public class Options extends OptionsBase {
                     || option.equals("ignore-classpath-errors")
             )
                 ignore_classpath_errors = true;
-            else if (false
-                    || option.equals("no-process-multiple-dex")
-            )
-                process_multiple_dex = false;
             else if (false
                     || option.equals("search-dex-in-archives")
             )
@@ -1137,6 +1130,15 @@ public class Options extends OptionsBase {
                     throw_analysis = throw_analysis_unit;
                 }
                 else if (false
+                        || value.equals("precise")
+                ) {
+                    if (throw_analysis != 0 && throw_analysis != throw_analysis_precise) {
+                        G.v().out.println("Multiple values given for option " + option);
+                        return false;
+                    }
+                    throw_analysis = throw_analysis_precise;
+                }
+                else if (false
                         || value.equals("dalvik")
                 ) {
                     if (throw_analysis != 0 && throw_analysis != throw_analysis_dalvik) {
@@ -1334,6 +1336,11 @@ public class Options extends OptionsBase {
             )
                 write_local_annotations = true;
             else if (false
+                    || option.equals("save-offset")
+                    || option.equals("save-output-bytecode-offset")
+            )
+                save_output_bytecode_offset = true;
+            else if (false
                 || option.equals("annot-purity")
             ) {
                 pushOption("enabled:true");
@@ -1448,10 +1455,6 @@ public class Options extends OptionsBase {
     private boolean verbose = false;
     public void set_verbose(boolean setting) { verbose = setting; }
 
-    public boolean interactive_mode() { return interactive_mode; }
-    private boolean interactive_mode = false;
-    public void set_interactive_mode(boolean setting) { interactive_mode = setting; }
-
     public boolean unfriendly_mode() { return unfriendly_mode; }
     private boolean unfriendly_mode = false;
     public void set_unfriendly_mode(boolean setting) { unfriendly_mode = setting; }
@@ -1511,10 +1514,6 @@ public class Options extends OptionsBase {
     public boolean ignore_classpath_errors() { return ignore_classpath_errors; }
     private boolean ignore_classpath_errors = false;
     public void set_ignore_classpath_errors(boolean setting) { ignore_classpath_errors = setting; }
-
-    public boolean process_multiple_dex() { return process_multiple_dex; }
-    private boolean process_multiple_dex = true;
-    public void set_process_multiple_dex(boolean setting) { process_multiple_dex = setting; }
 
     public boolean search_dex_in_archives() { return search_dex_in_archives; }
     private boolean search_dex_in_archives = false;
@@ -1776,6 +1775,10 @@ public class Options extends OptionsBase {
     private boolean write_local_annotations = false;
     public void set_write_local_annotations(boolean setting) { write_local_annotations = setting; }
 
+    public boolean save_output_bytecode_offset() { return save_output_bytecode_offset; }
+    private boolean save_output_bytecode_offset = false;
+    public void set_save_output_bytecode_offset(boolean setting) { save_output_bytecode_offset = setting; }
+
     public boolean time() { return time; }
     private boolean time = false;
     public void set_time(boolean setting) { time = setting; }
@@ -1793,10 +1796,9 @@ public class Options extends OptionsBase {
                 + "\nGeneral Options:\n"
                 + padOpt("-h, -help", "Display help and exit")
                 + padOpt("-pl, -phase-list", "Print list of available phases")
-                + padOpt("-ph ARG -phase-help ARG", "Print help for specified ARG")
+                + padOpt("-ph ARG -phase-help ARG", "Print help for specified ARG ")
                 + padOpt("-version", "Display version information and exit")
                 + padOpt("-v, -verbose", "Verbose mode")
-                + padOpt("-interactive-mode", "Run in interactive mode")
                 + padOpt("-unfriendly-mode", "Allow Soot to run with no command-line options")
                 + padOpt("-app", "Run in application mode")
                 + padOpt("-w, -whole-program", "Run in whole-program mode")
@@ -1810,13 +1812,12 @@ public class Options extends OptionsBase {
                 + "\nInput Options:\n"
                 + padOpt("-cp ARG -soot-class-path ARG -soot-classpath ARG", "Use ARG as the classpath for finding classes.")
                 + padOpt("-soot-modulepath ARG", "Use ARG as the modulepath for finding classes.")
-                + padOpt("-dotnet-nativehost-path ARG", "Use  to locate your NativeHost Java JNI library.")
+                + padOpt("-dotnet-nativehost-path ARG", "Use  to locate your NativeHost Java JNI library. Optional if Soot bundles the wrapper.")
                 + padOpt("-pp, -prepend-classpath", "Prepend the given soot classpath to the default classpath.")
                 + padOpt("-ice, -ignore-classpath-errors", "Ignores invalid entries on the Soot classpath.")
-                + padOpt("-process-multiple-dex", "Process all DEX files found in APK.")
                 + padOpt("-search-dex-in-archives", "Also includes Jar and Zip files when searching for DEX files under the provided classpath.")
                 + padOpt("-process-path ARG -process-dir ARG", "Process all classes found in ARG (but not classes within JAR files in ARG , use process-jar-dir for that)")
-                + padOpt("-process-jar-dir ARG", "Process all classes found in JAR files found in ARG")
+                + padOpt("-process-jar-dir ARG", "Process all classes found in JAR files found in ARG ")
                 + padOpt("-virtualedges-path ARG", "Path to virtual edges configuration used in call graphs")
                 + padOpt("-derive-java-version", "Java version for output and internal processing will be derived from the given input classes")
                 + padOpt("-oaat", "From the process-dir, processes one class at a time.")
@@ -1842,7 +1843,7 @@ public class Options extends OptionsBase {
                 + padOpt("-drop-bodies-after-load", "Drop the method source after it has served its purpose of loading the method body")
                 + padOpt("-nc, -native-code", "Enables native methods to be concrete. Needed for analyzing the Java Native Interface.")
                 + "\nOutput Options:\n"
-                + padOpt("-d ARG -output-dir ARG", "Store output files in ARG")
+                + padOpt("-d ARG -output-dir ARG", "Store output files in ARG ")
                 + padOpt("-f ARG -output-format ARG", "Set output format for Soot")
                     + padVal("J jimple", "Produce .jimple Files")
                     + padVal("j jimp", "Produce .jimp (abbreviated Jimple) files")
@@ -1879,13 +1880,13 @@ public class Options extends OptionsBase {
                 + padOpt("-print-tags, -print-tags-in-output", "Print tags in output files after stmt")
                 + padOpt("-no-output-source-file-attribute", "Don't output Source File Attribute when producing class files")
                 + padOpt("-no-output-inner-classes-attribute", "Don't output inner classes attribute in class files")
-                + padOpt("-dump-body ARG", "Dump the internal representation of each method before and after phase ARG")
-                + padOpt("-dump-cfg ARG", "Dump the internal representation of each CFG constructed during phase ARG")
+                + padOpt("-dump-body ARG", "Dump the internal representation of each method before and after phase ARG ")
+                + padOpt("-dump-cfg ARG", "Dump the internal representation of each CFG constructed during phase ARG ")
                 + padOpt("-show-exception-dests", "Include exception destination edges as well as CFG edges in dumped CFGs")
                 + padOpt("-gzip", "GZip IR output files")
                 + padOpt("-force-overwrite", "Force Overwrite Output Files")
                 + "\nProcessing Options:\n"
-                + padOpt("-plugin ARG", "Load all plugins found in ARG")
+                + padOpt("-plugin ARG", "Load all plugins found in ARG ")
                 + padOpt("-wrong-staticness ARG", "Ignores or fixes errors due to wrong staticness")
                     + padVal("fail", "Raise an error when wrong staticness is detected")
                     + padVal("ignore", "Ignore errors caused by wrong staticness")
@@ -1895,7 +1896,7 @@ public class Options extends OptionsBase {
                     + padVal("fail", "Raise an error when a field type mismatch is detected")
                     + padVal("ignore", "Ignore field type mismatches")
                     + padVal("null (default)", "Return null in case of type mismatch")
-                + padOpt("-p ARG -phase-option ARG", "Set PHASE 's OPT option to VALUE")
+                + padOpt("-p ARG -phase-option ARG", "Set PHASE 's OPT option to VALUE ")
                 + padOpt("-O, -optimize", "Perform intraprocedural optimizations")
                 + padOpt("-W, -whole-optimize", "Perform whole program optimizations")
                 + padOpt("-via-grimp", "Convert to bytecode via Grimp instead of via Baf")
@@ -1903,6 +1904,7 @@ public class Options extends OptionsBase {
                 + padOpt("-throw-analysis ARG", "")
                     + padVal("pedantic", "Pedantically conservative throw analysis")
                     + padVal("unit", "Unit Throw Analysis")
+                    + padVal("precise", "Precise Throw Analysis")
                     + padVal("dalvik", "Dalvik Throw Analysis")
                     + padVal("dotnet", "Dotnet Throw Analysis")
                     + padVal("auto-select (default)", "Automatically Select Throw Analysis")
@@ -1927,6 +1929,7 @@ public class Options extends OptionsBase {
                 + padOpt("-keep-bytecode-offset, -keep-offset", "Attach bytecode offset to IR")
                 + "\nOutput Attribute Options:\n"
                 + padOpt("-write-local-annotations", "Write out debug annotations on local names")
+                + padOpt("-save-offset, -save-output-bytecode-offset", "Attach the bytecode offset to IR after writing out")
                 + "\nAnnotation Options:\n"
                 + padOpt("-annot-purity", "Emit purity attributes")
                 + padOpt("-annot-nullpointer", "Emit null pointer attributes")
@@ -1984,7 +1987,6 @@ public class Options extends OptionsBase {
                     + padVal("wjap.umt", "Tags all unreachable methods")
                     + padVal("wjap.uft", "Tags all unreachable fields")
                     + padVal("wjap.tqt", "Tags all qualifiers that could be tighter")
-                    + padVal("wjap.cgg", "Creates graphical call graph.")
                     + padVal("wjap.purity", "Emit purity attributes")
                 + padOpt("shimple", "Sets parameters for Shimple SSA form")
                 + padOpt("stp", "Shimple transformation pack")
@@ -2010,7 +2012,6 @@ public class Options extends OptionsBase {
                     + padVal("jap.npcolorer", "Null pointer colourer: tags references for eclipse")
                     + padVal("jap.sea", "Side effect tagger")
                     + padVal("jap.fieldrw", "Field read/write tagger")
-                    + padVal("jap.cgtagger", "Call graph tagger")
                     + padVal("jap.parity", "Parity tagger")
                     + padVal("jap.pat", "Colour-codes method parameters that may be aliased")
                     + padVal("jap.lvtagger", "Creates color tags for live variables")
@@ -2046,7 +2047,10 @@ public class Options extends OptionsBase {
                     + padOpt("use-original-types (false)", "")
                     + padOpt("preserve-source-annotations (false)", "")
                     + padOpt("stabilize-local-names (false)", "")
-                    + padOpt("model-lambdametafactory (true)", "Replace dynamic invoke instructions to the LambdaMetafactory by static invokes to a synthetic LambdaMetafactory implementation.");
+                    + padOpt("model-lambdametafactory (true)", "Replace dynamic invoke instructions to the LambdaMetafactory by static invokes to a synthetic LambdaMetafactory implementation.")
+                    + padOpt("model-lambdametafactory-namingstrategy (default)", "Sets the naming strategy used to generate names for the classes generated by LambdaMetafactory")
+                        + padVal("default", "The default naming strategy")
+                        + padVal("bytecodeoffset", "Utilizes caller information and the bytecode offset");
 
         if (phaseName.equals("jb.dtr"))
             return "Phase " + phaseName + ":\n"
@@ -2199,6 +2203,7 @@ public class Options extends OptionsBase {
                     + "\nThe Call Graph Constructor computes a call graph for whole \nprogram analysis. When this pack finishes, a call graph is \navailable in the Scene. The different phases in this pack are \ndifferent ways to construct the call graph. Exactly one phase in \nthis pack must be enabled; Soot will raise an error otherwise."
                     + "\n\nRecognized options (with default values):\n"
                     + padOpt("enabled (true)", "")
+                    + padOpt("add-exception-edges (false)", "Create edges to JVM exceptions that might be thrown")
                     + padOpt("safe-forname (false)", "Handle Class.forName() calls conservatively")
                     + padOpt("safe-newinstance (false)", "Handle Class.newInstance() calls conservatively")
                     + padOpt("library", "Specifies whether the target classes should be treated as an application or a library.")
@@ -2519,13 +2524,6 @@ public class Options extends OptionsBase {
                     + "\n\nRecognized options (with default values):\n"
                     + padOpt("enabled (false)", "");
 
-        if (phaseName.equals("wjap.cgg"))
-            return "Phase " + phaseName + ":\n"
-                    + "\nCreates graphical call graph."
-                    + "\n\nRecognized options (with default values):\n"
-                    + padOpt("enabled (false)", "")
-                    + padOpt("show-lib-meths (false)", "");
-
         if (phaseName.equals("wjap.purity"))
             return "Phase " + phaseName + ":\n"
                     + "\nPurity anaysis implemented by Antoine Mine and based on the \npaper A Combined Pointer and Purity Analysis for Java Programs \nby Alexandru Salcianu and Martin Rinard."
@@ -2704,12 +2702,6 @@ public class Options extends OptionsBase {
                     + padOpt("enabled (false)", "")
                     + padOpt("threshold (100)", "");
 
-        if (phaseName.equals("jap.cgtagger"))
-            return "Phase " + phaseName + ":\n"
-                    + "\nThe Call Graph Tagger produces LinkTags based on the call graph. \nThe Eclipse plugin uses these tags to produce linked popup lists \nwhich indicate the source and target methods of the statement. \nSelecting a link from the list moves the cursor to the indicated \nmethod."
-                    + "\n\nRecognized options (with default values):\n"
-                    + padOpt("enabled (false)", "");
-
         if (phaseName.equals("jap.parity"))
             return "Phase " + phaseName + ":\n"
                     + "\nThe Parity Tagger produces StringTags and ColorTags indicating \nthe parity of a variable (even, odd, top, or bottom). The \neclipse plugin can use tooltips and variable colouring to \ndisplay the information in these tags. For example, even \nvariables (such as x in x = 2) are coloured yellow."
@@ -2871,7 +2863,8 @@ public class Options extends OptionsBase {
                     "use-original-types",
                     "preserve-source-annotations",
                     "stabilize-local-names",
-                    "model-lambdametafactory"
+                    "model-lambdametafactory",
+                    "model-lambdametafactory-namingstrategy"
             );
 
         if (phaseName.equals("jb.dtr"))
@@ -3001,6 +2994,7 @@ public class Options extends OptionsBase {
         if (phaseName.equals("cg"))
             return String.join(" ", 
                     "enabled",
+                    "add-exception-edges",
                     "safe-forname",
                     "safe-newinstance",
                     "library",
@@ -3212,12 +3206,6 @@ public class Options extends OptionsBase {
                     "enabled"
             );
 
-        if (phaseName.equals("wjap.cgg"))
-            return String.join(" ", 
-                    "enabled",
-                    "show-lib-meths"
-            );
-
         if (phaseName.equals("wjap.purity"))
             return String.join(" ", 
                     "enabled",
@@ -3368,11 +3356,6 @@ public class Options extends OptionsBase {
                     "threshold"
             );
 
-        if (phaseName.equals("jap.cgtagger"))
-            return String.join(" ", 
-                    "enabled"
-            );
-
         if (phaseName.equals("jap.parity"))
             return String.join(" ", 
                     "enabled"
@@ -3510,7 +3493,8 @@ public class Options extends OptionsBase {
                     + "use-original-types:false "
                     + "preserve-source-annotations:false "
                     + "stabilize-local-names:false "
-                    + "model-lambdametafactory:true ";
+                    + "model-lambdametafactory:true "
+                    + "model-lambdametafactory-namingstrategy:default ";
 
         if (phaseName.equals("jb.dtr"))
             return ""
@@ -3617,6 +3601,7 @@ public class Options extends OptionsBase {
         if (phaseName.equals("cg"))
             return ""
                     + "enabled:true "
+                    + "add-exception-edges:false "
                     + "safe-forname:false "
                     + "safe-newinstance:false "
                     + "library:disabled "
@@ -3808,11 +3793,6 @@ public class Options extends OptionsBase {
             return ""
                     + "enabled:false ";
 
-        if (phaseName.equals("wjap.cgg"))
-            return ""
-                    + "enabled:false "
-                    + "show-lib-meths:false ";
-
         if (phaseName.equals("wjap.purity"))
             return ""
                     + "enabled:false "
@@ -3937,10 +3917,6 @@ public class Options extends OptionsBase {
             return ""
                     + "enabled:false "
                     + "threshold:100 ";
-
-        if (phaseName.equals("jap.cgtagger"))
-            return ""
-                    + "enabled:false ";
 
         if (phaseName.equals("jap.parity"))
             return ""
@@ -4092,7 +4068,6 @@ public class Options extends OptionsBase {
                 || phaseName.equals("wjap.umt")
                 || phaseName.equals("wjap.uft")
                 || phaseName.equals("wjap.tqt")
-                || phaseName.equals("wjap.cgg")
                 || phaseName.equals("wjap.purity")
                 || phaseName.equals("shimple")
                 || phaseName.equals("stp")
@@ -4118,7 +4093,6 @@ public class Options extends OptionsBase {
                 || phaseName.equals("jap.npcolorer")
                 || phaseName.equals("jap.sea")
                 || phaseName.equals("jap.fieldrw")
-                || phaseName.equals("jap.cgtagger")
                 || phaseName.equals("jap.parity")
                 || phaseName.equals("jap.pat")
                 || phaseName.equals("jap.lvtagger")
@@ -4232,8 +4206,6 @@ public class Options extends OptionsBase {
             G.v().out.println("Warning: Options exist for non-existent phase wjap.uft");
         if (!PackManager.v().hasPhase("wjap.tqt"))
             G.v().out.println("Warning: Options exist for non-existent phase wjap.tqt");
-        if (!PackManager.v().hasPhase("wjap.cgg"))
-            G.v().out.println("Warning: Options exist for non-existent phase wjap.cgg");
         if (!PackManager.v().hasPhase("wjap.purity"))
             G.v().out.println("Warning: Options exist for non-existent phase wjap.purity");
         if (!PackManager.v().hasPhase("shimple"))
@@ -4284,8 +4256,6 @@ public class Options extends OptionsBase {
             G.v().out.println("Warning: Options exist for non-existent phase jap.sea");
         if (!PackManager.v().hasPhase("jap.fieldrw"))
             G.v().out.println("Warning: Options exist for non-existent phase jap.fieldrw");
-        if (!PackManager.v().hasPhase("jap.cgtagger"))
-            G.v().out.println("Warning: Options exist for non-existent phase jap.cgtagger");
         if (!PackManager.v().hasPhase("jap.parity"))
             G.v().out.println("Warning: Options exist for non-existent phase jap.parity");
         if (!PackManager.v().hasPhase("jap.pat"))

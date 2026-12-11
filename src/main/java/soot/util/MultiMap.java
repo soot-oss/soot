@@ -22,11 +22,11 @@ package soot.util;
  * #L%
  */
 
-import heros.solver.Pair;
-
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
+
+import org.apache.commons.lang3.tuple.Pair;
 
 /**
  * A map with sets as values.

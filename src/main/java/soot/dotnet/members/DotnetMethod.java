@@ -46,6 +46,7 @@ import soot.dotnet.specifications.DotnetAttributeArgument;
 import soot.dotnet.specifications.DotnetModifier;
 import soot.dotnet.types.DotNetBasicTypes;
 import soot.dotnet.types.DotnetTypeFactory;
+import soot.dotnet.util.LargeStackRunner;
 import soot.jimple.Jimple;
 import soot.jimple.JimpleBody;
 import soot.options.Options;
@@ -201,12 +202,22 @@ public class DotnetMethod extends AbstractDotnetMember {
    */
   private MethodSource createMethodSource() {
     return (m, phaseName) -> {
-      // Get body of method
-      AssemblyFile assemblyFile = (AssemblyFile) SourceLocator.v().dexClassIndex().get(declaringClass.getName());
-      ProtoIlInstructions.IlFunctionMsg ilFunctionMsg
-          = assemblyFile.getMethodBody(declaringClass.getName(), m.getName(), protoMethod.getPeToken());
-
-      Body b = this.jimplifyMethodBody(ilFunctionMsg);
+      Body b;
+      try {
+        // Deeply nested CIL makes the parser and the Jimple conversion recurse once per nesting level, so run them on
+        // a large-stack thread instead of the (possibly small) stack of the thread driving the frontend.
+        b = LargeStackRunner.call(() -> {
+          AssemblyFile assemblyFile = (AssemblyFile) SourceLocator.v().dexClassIndex().get(declaringClass.getName());
+          ProtoIlInstructions.IlFunctionMsg ilFunctionMsg
+              = assemblyFile.getMethodBody(declaringClass.getName(), m.getName(), protoMethod.getPeToken());
+          return jimplifyMethodBody(ilFunctionMsg);
+        });
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+      if (Options.v().validate()) {
+        b.validate();
+      }
       m.setActiveBody(b);
 
       return m.getActiveBody();
@@ -350,20 +361,14 @@ public class DotnetMethod extends AbstractDotnetMember {
   }
 
   /**
-   * Process Name Mangling to achieve a unique name in the declared class Convert method name to a unique method name if it
-   * has generics or call-by-ref as parameters
+   * Name to register the method under. Overloads are distinguished by the PE token, which is passed to the decompiler
+   * separately (see {@link soot.dotnet.AssemblyFile#getMethodBody}), so the plain name is used. Mangling the name with
+   * the token, as done earlier, would make names in library code less readable.
    *
-   * @return unique name
+   * @return the method name
    */
   public String getUniqueName() {
-    // For now, use the actual name. Having random name portions e.g. in library code isn't a good idea.
     return getName();
-    /*
-     * if (!(hasGenericParameters() || hasCallByRefParameters() || hasCilPrimitiveParameters()) || isConstructor()) { return
-     * getName(); }
-     * 
-     * return getName() + "[[" + protoMethod.getPeToken() + "]]";
-     */
   }
 
   // --- static methods ---

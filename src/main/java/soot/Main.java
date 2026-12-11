@@ -55,10 +55,10 @@ public class Main {
 
   private void printVersion() {
     System.out.println("Soot version " + versionString);
-    System.out.println("Copyright (C) 1997-2010 Raja Vallee-Rai and others.");
+    System.out.println("Copyright (C) 1997-2026 Raja Vallee-Rai and others.");
     System.out.println("All rights reserved.");
     System.out.println();
-    System.out.println("Contributions are copyright (C) 1997-2010 by their respective contributors.");
+    System.out.println("Contributions are copyright (C) 1997-2026 by their respective contributors.");
     System.out.println("See the file 'credits' for a list of contributors.");
     System.out.println("See individual source files for details.");
     System.out.println();
@@ -69,8 +69,7 @@ public class Main {
     System.out.println("Visit the Soot website:");
     System.out.println("  http://www.sable.mcgill.ca/soot/");
 
-    System.out.println("For a list of command line options, enter:");
-    System.out.println("  java soot.Main --help");
+    System.out.println("For a list of command line options use --help");
   }
 
   private void processCmdLine(String[] args) {
@@ -137,16 +136,22 @@ public class Main {
     try {
       Main.v().run(args);
     } catch (OptionsParseException e) {
+      String msg = "Option parse error";
+      if (e.getMessage() != null) {
+        msg = String.format("%s: %s", msg, e.getMessage());
+      }
+      System.err.println(msg);
+      System.exit(1);
       // error message has already been printed
     } catch (StackOverflowError e) {
       System.err.println("Soot has run out of stack memory.");
       System.err.println("To allocate more stack memory to Soot, use the -Xss switch to Java.");
-      System.err.println("For example (for 2MB): java -Xss2m soot.Main ...");
+      System.err.println("For example (for 2MB): java -Xss2m ...");
       throw e;
     } catch (OutOfMemoryError e) {
       System.err.println("Soot has run out of the memory allocated to it by the Java VM.");
       System.err.println("To allocate more memory to Soot, use the -Xmx switch to Java.");
-      System.err.println("For example (for 2GB): java -Xmx2g soot.Main ...");
+      System.err.println("For example (for 4GB): java -Xmx4g ...");
       throw e;
     } catch (RuntimeException e) {
       if (e instanceof UserInputException) {
