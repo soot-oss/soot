@@ -41,7 +41,7 @@ public class AbstractHost implements Host {
   /**
    * Updates {@link #mTagList} without needing a per-instance lock object. {@link AbstractHost} is the base class of every
    * statement, value and local, so an extra field of type {@link Object} costs a lot of memory on large inputs.
-   * A global lock would be unnecessarily blocking; blocking the "this" object may have unintended side consequences.
+   * A global lock would be unnecessarily blocking; locking the "this" object may have unintended side consequences.
    */
   @SuppressWarnings({ "unchecked", "rawtypes" })
   private static final AtomicReferenceFieldUpdater<AbstractHost, ConcurrentList> TAG_LIST_UPDATER
