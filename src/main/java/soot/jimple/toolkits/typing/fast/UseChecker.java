@@ -24,13 +24,13 @@ package soot.jimple.toolkits.typing.fast;
  * #L%
  */
 
-import heros.solver.Pair;
-
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
+import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -357,7 +357,7 @@ public class UseChecker extends AbstractStmtSwitch {
             // that way, we are safe.
             ArrayDeque<Pair<Unit, Local>> worklist = new ArrayDeque<Pair<Unit, Local>>();
             Set<Pair<Unit, Local>> seen = new HashSet<>();
-            worklist.add(new Pair<>(stmt, (Local) ((ArrayRef) rhs).getBase()));
+            worklist.add(new ImmutablePair<>(stmt, (Local) ((ArrayRef) rhs).getBase()));
             while (!worklist.isEmpty()) {
               Pair<Unit, Local> r = worklist.removeFirst();
               if (!seen.add(r)) {
@@ -365,14 +365,14 @@ public class UseChecker extends AbstractStmtSwitch {
                 continue;
               }
 
-              Iterator<Unit> d = defs.getDefsOfAtIterator(r.getO2(), r.getO1());
+              Iterator<Unit> d = defs.getDefsOfAtIterator(r.getRight(), r.getLeft());
               if (!d.hasNext()) {
                 // In this case, probably we are asking for some variable which got casted. Since the local defs and uses are
                 // cached
                 // they might not reflect this.
                 defs = G.v().soot_toolkits_scalar_LocalDefsFactory().newLocalDefs(jb);
                 uses = LocalUses.Factory.newLocalUses(jb, defs);
-                d = defs.getDefsOfAtIterator(r.getO2(), r.getO1());
+                d = defs.getDefsOfAtIterator(r.getRight(), r.getLeft());
               }
               while (d.hasNext()) {
                 Unit u = d.next();
@@ -382,9 +382,9 @@ public class UseChecker extends AbstractStmtSwitch {
                   if (rop instanceof NewArrayExpr) {
                     et = merge(stmt, et, ((NewArrayExpr) assign.getRightOp()).getBaseType());
                   } else if (rop instanceof Local) {
-                    worklist.add(new Pair<>(u, (Local) rop));
+                    worklist.add(new ImmutablePair<>(u, (Local) rop));
                   } else if (rop instanceof CastExpr) {
-                    worklist.add(new Pair<>(u, (Local) ((CastExpr) rop).getOp()));
+                    worklist.add(new ImmutablePair<>(u, (Local) ((CastExpr) rop).getOp()));
                   }
                 }
               }
