@@ -25,6 +25,7 @@ package soot.tagkit;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReferenceFieldUpdater;
 import java.util.function.Supplier;
 
 import soot.util.ConcurrentList;
@@ -37,7 +38,14 @@ import soot.util.ConcurrentList;
  */
 public class AbstractHost implements Host {
 
-  private final Object lock = new Object();
+  /**
+   * Updates {@link #mTagList} without needing a per-instance lock object. {@link AbstractHost} is the base class of every
+   * statement, value and local, so an extra field of type {@link Object} costs a lot of memory on large inputs.
+   * A global lock would be unnecessarily blocking; blocking the "this" object may have unintended side consequences.
+   */
+  @SuppressWarnings({ "unchecked", "rawtypes" })
+  private static final AtomicReferenceFieldUpdater<AbstractHost, ConcurrentList> TAG_LIST_UPDATER
+      = AtomicReferenceFieldUpdater.newUpdater(AbstractHost.class, (Class) ConcurrentList.class, "mTagList");
 
   protected int line;
 
@@ -126,14 +134,11 @@ public class AbstractHost implements Host {
   }
 
   private List<Tag> getOrCreateTagList() {
-    ConcurrentList<Tag> l = mTagList;
-    if (l == null) {
-      synchronized (lock) {
-        l = mTagList;
-        if (l == null) {
-          l = new ConcurrentList<Tag>();
-          mTagList = l;
-        }
+    ConcurrentList<Tag> l;
+    while ((l = mTagList) == null) {
+      ConcurrentList<Tag> created = new ConcurrentList<Tag>();
+      if (TAG_LIST_UPDATER.compareAndSet(this, null, created)) {
+        return created;
       }
     }
     return l;
