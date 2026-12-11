@@ -1314,12 +1314,31 @@ public class DexBody {
       Map<Local, Collection<Type>> definiteConstraints) {
     boolean arrayConstraintsNecessary = false;
     UnknownType unknownType = UnknownType.v();
+    
+    // If a local is assigned both array and non-array values on different paths
+    // (e.g. an Object parameter or the Object[] from list.toArray()), it must not be
+    // forced to an array type, otherwise the app's own cast is removed and the
+    // patched app fails with a VerifyError.
+    // => only treat a local as array-typed if ALL of its definitions are arrays.
+    Set<Local> hasNonArrayDefs = new HashSet<>();
+    for (Unit u : b.getUnits()) {
+      if (u instanceof DefinitionStmt) {
+        DefinitionStmt definitionStmt = (DefinitionStmt) u;
+        Value lop = definitionStmt.getLeftOp();
+        Value rop = definitionStmt.getRightOp();
+        if (lop instanceof Local && !(rop instanceof NullConstant) && !(rop.getType() instanceof ArrayType)) {
+          hasNonArrayDefs.add((Local) lop);
+        }
+      }
+    }
+
     for (Unit u : b.getUnits()) {
       Stmt s = (Stmt) u;
       if (s instanceof DefinitionStmt) {
         DefinitionStmt def = (DefinitionStmt) s;
         Value lop = def.getLeftOp();
-        if (lop instanceof Local && lop.getType() == unknownType && !maybetypeConstraints.containsKey((Local) lop)) {
+        if (lop instanceof Local && lop.getType() == unknownType && !maybetypeConstraints.containsKey((Local) lop)
+            && !hasNonArrayDefs.contains(lop)) {
           Local write = (Local) lop;
           Type ropType = def.getRightOp().getType();
           // Since all Java arrays are Serializable, Clonable and Object, the same Jimple local can be used among different
