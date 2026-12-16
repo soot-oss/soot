@@ -1908,6 +1908,7 @@ public class Scene {
                 classNames.add(target);
                 break;
               case "Method.invoke":
+              case "MethodHandle.invoke":
               case "Constructor.newInstance":
               case "Method.toString":
               case "Class.getDeclaredField":

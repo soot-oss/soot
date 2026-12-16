@@ -57,6 +57,7 @@ public class ReflectionTraceInfo {
   protected final Map<SootMethod, Set<String>> classNewInstanceReceivers;
   protected final Map<SootMethod, Set<String>> constructorNewInstanceReceivers;
   protected final Map<SootMethod, Set<String>> methodInvokeReceivers;
+  protected final Map<SootMethod, Set<String>> methodHandleInvokeReceivers;
   protected final Map<SootMethod, Set<String>> fieldSetReceivers;
   protected final Map<SootMethod, Set<String>> fieldGetReceivers;
 
@@ -65,6 +66,7 @@ public class ReflectionTraceInfo {
     this.classNewInstanceReceivers = new LinkedHashMap<SootMethod, Set<String>>();
     this.constructorNewInstanceReceivers = new LinkedHashMap<SootMethod, Set<String>>();
     this.methodInvokeReceivers = new LinkedHashMap<SootMethod, Set<String>>();
+    this.methodHandleInvokeReceivers = new LinkedHashMap<SootMethod, Set<String>>();
     this.fieldSetReceivers = new LinkedHashMap<SootMethod, Set<String>>();
     this.fieldGetReceivers = new LinkedHashMap<SootMethod, Set<String>>();
 
@@ -109,6 +111,17 @@ public class ReflectionTraceInfo {
                 Set<String> receiverNames = methodInvokeReceivers.get(sourceMethod);
                 if (receiverNames == null) {
                   methodInvokeReceivers.put(sourceMethod, receiverNames = new LinkedHashSet<String>());
+                }
+                receiverNames.add(target);
+                break;
+              }
+              case "MethodHandle.invoke": {
+                if (!sc.containsMethod(target)) {
+                  throw new RuntimeException("Unknown method for signature: " + target);
+                }
+                Set<String> receiverNames = methodHandleInvokeReceivers.get(sourceMethod);
+                if (receiverNames == null) {
+                  methodHandleInvokeReceivers.put(sourceMethod, receiverNames = new LinkedHashSet<String>());
                 }
                 receiverNames.add(target);
                 break;
@@ -288,6 +301,14 @@ public class ReflectionTraceInfo {
       result.add(Scene.v().getMethod(signature));
     }
     return result;
+  }
+
+  /**
+   * Returns the methods and constructors that the given method calls through method handles.
+   */
+  public Set<String> methodHandleInvokeSignatures(SootMethod container) {
+    Set<String> ret = methodHandleInvokeReceivers.get(container);
+    return (ret != null) ? ret : Collections.emptySet();
   }
 
   public Set<SootMethod> methodsContainingReflectiveCalls() {

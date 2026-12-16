@@ -1,0 +1,5 @@
+MethodHandle.invoke;<soot.jimple.toolkits.callgraph.MethodHandleTarget$Item: void <init>()>;soot.jimple.toolkits.callgraph.MethodHandleTarget.construct;66;isAccessible=true;
+MethodHandle.invoke;<soot.jimple.toolkits.callgraph.MethodHandleTarget$Item: void used()>;soot.jimple.toolkits.callgraph.MethodHandleTarget.bound;62;isAccessible=true;
+MethodHandle.invoke;<soot.jimple.toolkits.callgraph.MethodHandleTarget$SubItem: void used()>;soot.jimple.toolkits.callgraph.MethodHandleTarget.virtual;58;isAccessible=true;
+MethodHandle.invoke;<soot.jimple.toolkits.callgraph.MethodHandleTarget: void target(java.lang.String)>;soot.jimple.toolkits.callgraph.MethodHandleTarget.staticExact;54;isAccessible=true;
+MethodHandle.invoke;<soot.jimple.toolkits.callgraph.MethodHandleTarget: void target(java.lang.String)>;soot.jimple.toolkits.callgraph.MethodHandleTarget.withArguments;71;isAccessible=true;
