@@ -1051,6 +1051,16 @@ public class OnFlyCallGraphBuilder {
               reflectionModel.methodInvoke(source, s);
             }
             break;
+          case "java.lang.invoke.MethodHandle":
+            // invoke and invokeExact are signature polymorphic, so there is no fixed subsignature
+            switch (methodRef.getName()) {
+              case "invoke":
+              case "invokeExact":
+              case "invokeWithArguments":
+                reflectionModel.methodHandleInvoke(source, s);
+                break;
+            }
+            break;
           case "java.lang.Class":
             if ("java.lang.Object newInstance()".equals(methodRef.getSubSignature().getString())) {
               reflectionModel.classNewInstance(source, s);
@@ -1359,6 +1369,26 @@ public class OnFlyCallGraphBuilder {
         for (String methodSignature : methodSignatures) {
           SootMethod method = sc.getMethod(methodSignature);
           addEdge(container, invokeStmt, method, Kind.REFL_INVOKE);
+        }
+      }
+    }
+
+    /**
+     * Adds edges to the methods and constructors called through method handles. There are no guards for calls missing in the
+     * log, as TamiFlex does not log those within the JDK.
+     */
+    @Override
+    public void methodHandleInvoke(SootMethod container, Stmt invokeStmt) {
+      final Scene sc = Scene.v();
+      for (String signature : reflectionInfo.methodHandleInvokeSignatures(container)) {
+        SootMethod method = sc.getMethod(signature);
+        if (method.isStatic() || method.isConstructor() || method.isPrivate()) {
+          addEdge(container, invokeStmt, method, Kind.REFL_METHODHANDLE_INVOKE);
+        } else {
+          // If the receiver was bound to the handle, the log only has the declared method
+          for (SootMethod target : sc.getOrMakeFastHierarchy().resolveAbstractDispatch(method.getDeclaringClass(), method)) {
+            addEdge(container, invokeStmt, target, Kind.REFL_METHODHANDLE_INVOKE);
+          }
         }
       }
     }

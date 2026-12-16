@@ -93,6 +93,10 @@ public final class Kind implements Numberable {
    */
   public static final Kind REFL_INVOKE = new Kind("REFL_METHOD_INVOKE");
   /**
+   * Due to call to MethodHandle.invoke(..), invokeExact(..) or invokeWithArguments(..) when reflection log is enabled.
+   */
+  public static final Kind REFL_METHODHANDLE_INVOKE = new Kind("REFL_METHODHANDLE_INVOKE");
+  /**
    * Due to call to Constructor.newInstance(..).
    */
   public static final Kind REFL_CONSTR_NEWINSTANCE = new Kind("REFL_CONSTRUCTOR_NEWINSTANCE");
@@ -210,7 +214,7 @@ public final class Kind implements Numberable {
   public static boolean passesParameters(Kind k) {
     return isExplicit(k) || k == THREAD || k == EXECUTOR || k == ASYNCTASK || k == FINALIZE || k == PRIVILEGED
         || k == NEWINSTANCE || k == INVOKE_FINALIZE || k == REFL_INVOKE || k == REFL_CONSTR_NEWINSTANCE
-        || k == REFL_CLASS_NEWINSTANCE || k == GENERIC_FAKE;
+        || k == REFL_CLASS_NEWINSTANCE || k == REFL_METHODHANDLE_INVOKE || k == GENERIC_FAKE;
   }
 
   public static boolean isFake(Kind k) {
@@ -273,7 +277,8 @@ public final class Kind implements Numberable {
   }
 
   public static boolean isReflection(Kind k) {
-    return k == REFL_CLASS_NEWINSTANCE || k == REFL_CONSTR_NEWINSTANCE || k == REFL_INVOKE;
+    return k == REFL_CLASS_NEWINSTANCE || k == REFL_CONSTR_NEWINSTANCE || k == REFL_INVOKE
+        || k == REFL_METHODHANDLE_INVOKE;
   }
 
   public static boolean isReflInvoke(Kind k) {

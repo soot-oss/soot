@@ -35,4 +35,10 @@ public interface ReflectionModel {
 
   void classForName(SootMethod source, Stmt s);
 
+  /**
+   * Called for invocations of method handles, i.e., of MethodHandle.invoke(..), invokeExact(..) and invokeWithArguments(..).
+   */
+  default void methodHandleInvoke(SootMethod container, Stmt invokeStmt) {
+  }
+
 }

@@ -37,6 +37,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import soot.AnySubType;
+import soot.ArrayType;
 import soot.Context;
 import soot.FastHierarchy;
 import soot.Kind;
@@ -1455,8 +1456,78 @@ public class PAG implements PointsToAnalysis {
         callAssigns.put(s.getInvokeExpr(), pval);
         callToMethod.put(s.getInvokeExpr(), srcmpag.getMethod());
       }
+    } else if (e.kind() == Kind.REFL_METHODHANDLE_INVOKE) {
+      addMethodHandleTarget(srcmpag, tgtmpag, e);
     } else {
       throw new RuntimeException("Unhandled edge " + e);
+    }
+  }
+
+  /**
+   * Adds the assignments for the invocation of a method handle: from the arguments to the receiver and the parameters of the
+   * target, and from its returned value, or the object it constructs, to the result of the invocation. If the number of
+   * arguments does not fit, or if they are passed in an array, the handle may have been derived from the target, e.g., by
+   * bindTo(..), in a way that is not known. Then each argument may flow to the receiver and to each parameter.
+   */
+  private void addMethodHandleTarget(MethodPAG srcmpag, MethodPAG tgtmpag, Edge e) {
+    final InvokeExpr ie = e.srcStmt().getInvokeExpr();
+    final SootMethod tgt = e.tgt();
+    final MethodNodeFactory tgtnf = tgtmpag.nodeFactory();
+    final boolean passesArray = "invokeWithArguments".equals(ie.getMethodRef().getName());
+    final boolean hasReceiver = !tgt.isStatic() && !tgt.isConstructor();
+    final int firstParam = hasReceiver ? 1 : 0;
+    final boolean fits = !passesArray && ie.getArgCount() == tgt.getParameterCount() + firstParam;
+
+    for (int i = 0; i < ie.getArgCount(); i++) {
+      Value arg = ie.getArg(i);
+      if (!(arg.getType() instanceof RefLikeType) || arg instanceof NullConstant) {
+        continue;
+      }
+      Node argNode = srcmpag.parameterize(srcmpag.nodeFactory().getNode(arg), e.srcCtxt()).getReplacement();
+      if (passesArray) {
+        if (!(arg.getType() instanceof ArrayType)) {
+          continue; // a list, whose elements are not known here
+        }
+        argNode = makeFieldRefNode((VarNode) argNode, ArrayElement.v());
+      }
+      if (hasReceiver && (!fits || i == 0)) {
+        addMethodHandleAssignment(argNode, tgtmpag.parameterize(tgtnf.caseThis(), e.tgtCtxt()).getReplacement(), ie, srcmpag,
+            e);
+      }
+      for (int p = 0; p < tgt.getParameterCount(); p++) {
+        if ((!fits || i == p + firstParam) && tgt.getParameterType(p) instanceof RefLikeType) {
+          addMethodHandleAssignment(argNode, tgtmpag.parameterize(tgtnf.caseParm(p), e.tgtCtxt()).getReplacement(), ie,
+              srcmpag, e);
+        }
+      }
+    }
+
+    Node result = null;
+    if (tgt.isConstructor()) {
+      SootClass tgtClass = tgt.getDeclaringClass();
+      Pair<Edge, SootClass> site = new Pair<Edge, SootClass>(e, tgtClass);
+      result = makeGlobalVarNode(site, tgtClass.getType());
+      addEdge(makeAllocNode(site, tgtClass.getType(), null), result);
+      addMethodHandleAssignment(result, tgtmpag.parameterize(tgtnf.caseThis(), e.tgtCtxt()).getReplacement(), ie, srcmpag,
+          e);
+    } else if (tgt.getReturnType() instanceof RefLikeType) {
+      result = tgtmpag.parameterize(tgtnf.caseRet(), e.tgtCtxt()).getReplacement();
+    }
+    if (result != null && e.srcUnit() instanceof AssignStmt) {
+      Value lhs = ((AssignStmt) e.srcUnit()).getLeftOp();
+      if (lhs.getType() instanceof RefLikeType) {
+        Node lhsNode = srcmpag.parameterize(srcmpag.nodeFactory().getNode(lhs), e.srcCtxt()).getReplacement();
+        addMethodHandleAssignment(result, lhsNode, ie, srcmpag, e);
+      }
+    }
+  }
+
+  private void addMethodHandleAssignment(Node from, Node to, InvokeExpr ie, MethodPAG srcmpag, Edge e) {
+    addEdge(from, to);
+    Pair<Node, Node> pval = addInterproceduralAssignment(from, to, e);
+    if (callAssigns != null) {
+      callAssigns.put(ie, pval);
+      callToMethod.put(ie, srcmpag.getMethod());
     }
   }
 
