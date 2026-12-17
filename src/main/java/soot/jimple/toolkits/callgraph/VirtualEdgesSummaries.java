@@ -224,7 +224,7 @@ public class VirtualEdgesSummaries {
         }
         if (edg.source instanceof StaticinvokeSource) {
           StaticinvokeSource stat = (StaticinvokeSource) edg.source;
-          staticinvokeEdges.put(stat.signature, edg);
+          addStaticInvoke(edg, stat.signature);
         }
       }
     }
@@ -238,6 +238,24 @@ public class VirtualEdgesSummaries {
     e.edges.add(edg);
   }
 
+  /**
+   * Registers an edge description for a static method. If there already is a description for the same method with the
+   * same edge kind, the targets are merged instead of silently replacing the earlier description. This mirrors the
+   * behavior for instance invokes.
+   */
+  protected void addStaticInvoke(VirtualEdge edg, String signature) {
+    VirtualEdge existing = staticinvokeEdges.get(signature);
+    if (existing == null) {
+      staticinvokeEdges.put(signature, edg);
+    } else if (existing.edgeType == edg.edgeType) {
+      existing.addTargets(edg.targets);
+    } else {
+      logger.warn("Multiple virtual edge descriptions with different kinds ({} and {}) for {}, using the last one",
+          existing.edgeType, edg.edgeType, signature);
+      staticinvokeEdges.put(signature, edg);
+    }
+  }
+
   public VirtualEdgesSummaries(Collection<VirtualEdge> edges) {
     for (VirtualEdge vi : edges) {
       if (vi.source instanceof InstanceinvokeSource) {
@@ -245,7 +263,7 @@ public class VirtualEdgesSummaries {
         addInstanceInvoke(vi, inst.subSignature);
       } else if (vi.source instanceof StaticinvokeSource) {
         StaticinvokeSource stat = (StaticinvokeSource) vi.source;
-        staticinvokeEdges.put(stat.signature, vi);
+        addStaticInvoke(vi, stat.signature);
       }
     }
     compact();
