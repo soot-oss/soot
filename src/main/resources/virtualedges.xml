@@ -317,6 +317,20 @@
 			<direct index="0" subsignature="void onContextAvailable(android.content.Context)" target-position="argument"/>
 		</targets>
 	</edge>
+	<!-- Jetpack Compose -->
+	<edge>
+		<source invoketype="static" signature="&lt;androidx.compose.runtime.internal.ComposableLambdaKt: androidx.compose.runtime.internal.ComposableLambda composableLambdaInstance(int,boolean,java.lang.Object)&gt;"/>
+		<targets>
+			<direct index="2" subsignature="java.lang.Object invoke(java.lang.Object,java.lang.Object)" target-position="argument"/>
+			<direct index="2" subsignature="java.lang.Object invoke(java.lang.Object,java.lang.Object,java.lang.Object)" target-position="argument"/>
+		</targets>
+	</edge>
+	<edge>
+		<source invoketype="static" signature="&lt;androidx.compose.runtime.internal.ComposableLambdaKt: androidx.compose.runtime.internal.ComposableLambda rememberComposableLambda(int,boolean,java.lang.Object,androidx.compose.runtime.Composer,int)&gt;"/>
+		<targets>
+			<direct index="2" subsignature="java.lang.Object invoke(java.lang.Object,java.lang.Object,java.lang.Object)" target-position="argument"/>
+		</targets>
+	</edge>
 	<!-- Kotlin Lazy Evaluation -->
 	<edge>
 		<source declaringclass="kotlin.LazyKt" invoketype="instance" subsignature="kotlin.Lazy lazy(kotlin.jvm.functions.Function0)"/>
