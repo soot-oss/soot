@@ -1,7 +1,5 @@
 package soot;
 
-import heros.solver.CountingThreadPoolExecutor;
-
 /*-
  * #%L
  * Soot - a J*va Optimization Framework
@@ -23,6 +21,8 @@ import heros.solver.CountingThreadPoolExecutor;
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
+
+import heros.solver.CountingThreadPoolExecutor;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -537,7 +537,6 @@ public class PackManager {
     }
     CountingThreadPoolExecutor executor
         = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
-
     while (classes.hasNext()) {
       final SootClass c = classes.next();
       executor.execute(() -> runBodyPacks(c));
@@ -576,7 +575,6 @@ public class PackManager {
         : 1;
     CountingThreadPoolExecutor executor
         = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
-
     while (classes.hasNext()) {
       final SootClass c = classes.next();
       executor.execute(() -> writeClass(c));
@@ -949,10 +947,6 @@ public class PackManager {
    * Retrieves all method bodies.
    */
   public void retrieveAllBodies() {
-    int threadNum = Runtime.getRuntime().availableProcessors();
-    CountingThreadPoolExecutor executor
-        = new CountingThreadPoolExecutor(threadNum, threadNum, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
-
     for (Iterator<SootClass> clIt = reachableClasses(); clIt.hasNext();) {
       SootClass cl = clIt.next();
       // note: the following is a snapshot iterator;
@@ -960,28 +954,10 @@ public class PackManager {
       // are added during resolution
       for (SootMethod m : new ArrayList<SootMethod>(cl.getMethods())) {
         if (m.isConcrete()) {
-          executor.execute(() -> retrieveActiveBody(m));
+          retrieveActiveBody(m);
         }
       }
     }
 
-    // Wait till all method bodies have been loaded
-    try {
-      executor.awaitCompletion();
-      executor.shutdown();
-    } catch (InterruptedException e) {
-      // Something went horribly wrong
-      throw new RuntimeException("Could not wait for loader threads to finish: " + e.getMessage(), e);
-    }
-
-    // If something went wrong, we tell the world
-    Throwable exception = executor.getException();
-    if (exception != null) {
-      if (exception instanceof RuntimeException) {
-        throw (RuntimeException) exception;
-      } else {
-        throw new RuntimeException(exception);
-      }
-    }
   }
 }

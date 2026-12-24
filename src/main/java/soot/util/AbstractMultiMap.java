@@ -22,14 +22,15 @@ package soot.util;
  * #L%
  */
 
-import heros.solver.Pair;
-
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+
+import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.commons.lang3.tuple.Pair;
 
 public abstract class AbstractMultiMap<K, V> implements MultiMap<K, V>, Serializable {
 
@@ -60,7 +61,7 @@ public abstract class AbstractMultiMap<K, V> implements MultiMap<K, V>, Serializ
         currentKey = keyIterator.next();
         valueIterator = get(currentKey).iterator();
       }
-      return new Pair<K, V>(currentKey, valueIterator.next());
+      return new ImmutablePair<K, V>(currentKey, valueIterator.next());
     }
 
     @Override

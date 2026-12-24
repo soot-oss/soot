@@ -56,6 +56,7 @@ import soot.jimple.NewExpr;
 import soot.jimple.SpecialInvokeExpr;
 import soot.jimple.Stmt;
 import soot.jimple.toolkits.thread.mhp.SCC;
+import soot.options.Options;
 import soot.toolkits.graph.DirectedGraph;
 import soot.toolkits.graph.DominatorsFinder;
 import soot.toolkits.graph.ExceptionalUnitGraph;
@@ -697,10 +698,9 @@ public class ArrayWriteAggregator extends BodyTransformer {
                 if (lop instanceof Local) {
                   aliases.add((Local) lop);
                   aliasesCreators.add(potAlias);
-                } else {
-                  // weird
-                  return mapAssignToCtor;
                 }
+                // otherwise this is no alias but a use of the uninitialized object, e.g., an array store. Keep
+                // scanning for the constructor call, the use does not destroy the alias.
               } else {
                 aliases.remove(potAlias.getLeftOp());
               }

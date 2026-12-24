@@ -1,8 +1,6 @@
 
 package soot.jimple.toolkits.thread.mhp;
 
-import heros.solver.Pair;
-
 /*-
  * #%L
  * Soot - a J*va Optimization Framework
@@ -31,6 +29,9 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+
+import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.commons.lang3.tuple.Pair;
 
 import soot.toolkits.graph.DirectedGraph;
 import soot.util.FastStack;
@@ -96,21 +97,21 @@ public class SCC<T> {
   private void visitNode(DirectedGraph<T> g, T s) {
     gray.add(s);
     FastStack<Pair<T, Iterator<T>>> stack = new FastStack<>();
-    stack.push(new Pair<>(s, g.getSuccsOf(s).iterator()));
+    stack.push(new ImmutablePair<>(s, g.getSuccsOf(s).iterator()));
     next: while (!stack.isEmpty()) {
 
       Pair<T, Iterator<T>> p = stack.peek();
-      Iterator<T> it = p.getO2();
+      Iterator<T> it = p.getRight();
       while (it.hasNext()) {
         T succ = it.next();
         if (!gray.contains(succ)) {
           gray.add(succ);
-          stack.push(new Pair<T, Iterator<T>>(succ, g.getSuccsOf(succ).iterator()));
+          stack.push(new ImmutablePair<T, Iterator<T>>(succ, g.getSuccsOf(succ).iterator()));
           continue next;
         }
       }
       stack.pop();
-      finishedOrder.addFirst(p.getO1());
+      finishedOrder.addFirst(p.getLeft());
     }
   }
 

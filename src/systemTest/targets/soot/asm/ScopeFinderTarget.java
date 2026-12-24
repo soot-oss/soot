@@ -27,8 +27,6 @@ package soot.asm;
  * #L%
  */
 
-import javax.annotation.Nullable;
-
 public class ScopeFinderTarget {
 
   public Object field;
