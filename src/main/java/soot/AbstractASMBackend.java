@@ -130,6 +130,13 @@ public abstract class AbstractASMBackend {
           + " too low to support required features (" + ASMBackendUtils.translateJavaVersion(minVersion) + " required)");
     }
 
+    // The JVM ignores the nest attributes (JEP 181) in class files older than Java 11, which would break private accesses
+    // between nestmates. Do not override a version that was explicitly enforced by the user, though.
+    boolean versionEnforced = javaVersion != Options.java_version_default && !Options.v().derive_java_version();
+    if (!versionEnforced && (sc.hasTag(NestHostTag.NAME) || sc.hasTag(NestMembersTag.NAME))) {
+      minVersion = Math.max(minVersion, Options.java_version_11);
+    }
+
     this.javaVersion = getByteCodeVersion(javaVersion, minVersion);
   }
 

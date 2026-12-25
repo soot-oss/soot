@@ -31,6 +31,8 @@ import com.google.common.io.Files;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -40,10 +42,12 @@ import org.junit.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
 import soot.G;
+import soot.PackManager;
 import soot.Scene;
 import soot.SootClass;
 import soot.options.Options;
@@ -142,7 +146,7 @@ public class NestBasedAccessControlTest {
     Scene.v().loadNecessaryClasses();
     Scene.v().forceResolve("NestHost", SootClass.BODIES);
     Scene.v().forceResolve("NestHost$Member", SootClass.BODIES);
-    soot.PackManager.v().writeOutput();
+    PackManager.v().writeOutput();
 
     // Re-read the generated host class and verify the NestMembers attribute survived.
     List<String> writtenMembers = readNestMembers(new File(outDir, "NestHost.class"));
@@ -152,6 +156,89 @@ public class NestBasedAccessControlTest {
     // Re-read the generated member class and verify the NestHost attribute survived.
     String writtenHost = readNestHost(new File(outDir, "NestHost$Member.class"));
     assertEquals("NestHost", writtenHost);
+  }
+
+  /**
+   * The JVM only evaluates the nest attributes in class files of version 55 (Java 11) or newer. The backend must thus not
+   * write them into older class files, otherwise private accesses between nestmates fail with an IllegalAccessError.
+   */
+  @Test
+  public void privateNestmateAccessWorksAfterRoundTrip() throws Exception {
+    // With and without considering the version of the input classes
+    for (boolean deriveJavaVersion : new boolean[] { true, false }) {
+      File outDir = roundTripPrivateAccess(deriveJavaVersion, Options.java_version_default);
+      try (URLClassLoader loader = new URLClassLoader(new URL[] { outDir.toURI().toURL() }, null)) {
+        assertEquals(42, loader.loadClass("AccessHost").getMethod("run").invoke(null));
+      }
+    }
+  }
+
+  @Test
+  public void enforcedJavaVersionIsKeptForNestmates() throws Exception {
+    File outDir = roundTripPrivateAccess(false, Options.java_version_8);
+    assertEquals(Opcodes.V1_8, readVersion(new File(outDir, "AccessHost.class")));
+    assertEquals(Opcodes.V1_8, readVersion(new File(outDir, "AccessHost$Member.class")));
+  }
+
+  /**
+   * Runs Soot on a nest host that directly calls a private method of its nest member and returns the output directory.
+   */
+  private File roundTripPrivateAccess(boolean deriveJavaVersion, int javaVersion) throws IOException {
+    final String host = "AccessHost";
+    final String member = "AccessHost$Member";
+
+    ClassWriter cwHost = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+    cwHost.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, host, null, "java/lang/Object", null);
+    cwHost.visitNestMember(member);
+    cwHost.visitInnerClass(member, host, "Member", Opcodes.ACC_STATIC);
+    MethodVisitor mv = cwHost.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "run", "()I", null, null);
+    mv.visitCode();
+    mv.visitMethodInsn(Opcodes.INVOKESTATIC, member, "secret", "()I", false);
+    mv.visitInsn(Opcodes.IRETURN);
+    mv.visitMaxs(0, 0);
+    mv.visitEnd();
+    cwHost.visitEnd();
+
+    ClassWriter cwMember = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+    cwMember.visit(Opcodes.V17, Opcodes.ACC_SUPER, member, null, "java/lang/Object", null);
+    cwMember.visitNestHost(host);
+    cwMember.visitInnerClass(member, host, "Member", Opcodes.ACC_STATIC);
+    mv = cwMember.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "secret", "()I", null, null);
+    mv.visitCode();
+    mv.visitIntInsn(Opcodes.BIPUSH, 42);
+    mv.visitInsn(Opcodes.IRETURN);
+    mv.visitMaxs(0, 0);
+    mv.visitEnd();
+    cwMember.visitEnd();
+
+    File inDir = Files.createTempDir();
+    Files.write(cwHost.toByteArray(), new File(inDir, host + ".class"));
+    Files.write(cwMember.toByteArray(), new File(inDir, member + ".class"));
+
+    G.reset();
+    File outDir = Files.createTempDir();
+    Options.v().set_process_dir(Collections.singletonList(inDir.getAbsolutePath()));
+    Options.v().set_prepend_classpath(true);
+    Options.v().set_allow_phantom_refs(true);
+    Options.v().set_output_dir(outDir.getAbsolutePath());
+    Options.v().set_output_format(Options.output_format_class);
+    Options.v().set_derive_java_version(deriveJavaVersion);
+    Options.v().set_java_version(javaVersion);
+    Scene.v().loadNecessaryClasses();
+    PackManager.v().runPacks();
+    PackManager.v().writeOutput();
+    return outDir;
+  }
+
+  private int readVersion(File classFile) throws IOException {
+    final int[] result = new int[1];
+    new ClassReader(Files.toByteArray(classFile)).accept(new ClassVisitor(Opcodes.ASM9) {
+      @Override
+      public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+        result[0] = version;
+      }
+    }, 0);
+    return result[0];
   }
 
   private List<String> readNestMembers(File classFile) throws IOException {
