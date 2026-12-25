@@ -328,7 +328,9 @@ public abstract class AbstractASMBackend {
     generateNestHostReference();
 
     // Retrieve information about outer class if present
-    if (sc.hasOuterClass() || sc.hasTag(EnclosingMethodTag.NAME) || sc.hasTag(OuterClassTag.NAME)) {
+    // A member class must not have an EnclosingMethod attribute (JVMS 4.7.7), its outer class is given by InnerClasses
+    if (sc.hasTag(EnclosingMethodTag.NAME)
+        || ((sc.hasOuterClass() || sc.hasTag(OuterClassTag.NAME)) && !isMemberClass())) {
       generateOuterClassReference();
     }
 
@@ -492,20 +494,43 @@ public abstract class AbstractASMBackend {
    */
   protected void generateInnerClassReferences() {
     if (!Options.v().no_output_inner_classes_attribute()) {
-      InnerClassAttribute ica = (InnerClassAttribute) sc.getTag(InnerClassAttribute.NAME);
-      if (ica != null) {
-        List<InnerClassTag> sortedTags = new ArrayList<>(ica.getSpecs());
-        Collections.sort(sortedTags, new SootInnerClassComparator());
-        writeInnerClassTags(sortedTags);
-      } else {
-        // If we have a flat list of inner class tags, we collect them as well. That's how the ASM frontend actually gives us
-        // the tags. We may need to make the representation more homogeneous in the future, but for now, let's just make sure
-        // we can correctly write out the class either way.
-        List<InnerClassTag> sortedTags = sc.getTags().stream().filter(t -> t instanceof InnerClassTag)
-            .map(t -> (InnerClassTag) t).sorted(new SootInnerClassComparator()).collect(Collectors.toList());
-        writeInnerClassTags(sortedTags);
+      List<InnerClassTag> sortedTags = getInnerClassTags();
+      Collections.sort(sortedTags, new SootInnerClassComparator());
+      writeInnerClassTags(sortedTags);
+    }
+  }
+
+  /**
+   * Gets the inner class tags of the class
+   *
+   * @return A new list with the inner class tags of the class
+   */
+  private List<InnerClassTag> getInnerClassTags() {
+    InnerClassAttribute ica = (InnerClassAttribute) sc.getTag(InnerClassAttribute.NAME);
+    if (ica != null) {
+      return new ArrayList<>(ica.getSpecs());
+    }
+    // If we have a flat list of inner class tags, we collect them as well. That's how the ASM frontend actually gives us
+    // the tags. We may need to make the representation more homogeneous in the future, but for now, let's just make sure
+    // we can correctly write out the class either way.
+    return sc.getTags().stream().filter(t -> t instanceof InnerClassTag).map(t -> (InnerClassTag) t)
+        .collect(Collectors.toCollection(ArrayList::new));
+  }
+
+  /**
+   * Checks whether the class is a member of another class, i.e., neither a top-level, nor a local or anonymous class. Only
+   * member classes have both an outer class and a name in their entry of the InnerClasses attribute.
+   *
+   * @return True if the inner class tags identify the class as a member class, otherwise false
+   */
+  private boolean isMemberClass() {
+    final String className = ASMBackendUtils.slashify(sc.getName());
+    for (InnerClassTag ict : getInnerClassTags()) {
+      if (className.equals(ASMBackendUtils.slashify(ict.getInnerClass()))) {
+        return ict.getOuterClass() != null && ict.getShortName() != null;
       }
     }
+    return false;
   }
 
   /**

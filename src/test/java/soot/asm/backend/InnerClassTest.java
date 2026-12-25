@@ -44,8 +44,6 @@ public class InnerClassTest extends AbstractASMBackendTest {
 
     visitor.visitSource("InnerClass.java", null);
 
-    visitor.visitOuterClass("soot/asm/backend/targets/InnerClass", null, null);
-
     visitor.visitInnerClass("soot/asm/backend/targets/InnerClass$Inner", "soot/asm/backend/targets/InnerClass", "Inner",
         ACC_PRIVATE);
 
