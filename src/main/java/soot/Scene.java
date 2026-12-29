@@ -111,6 +111,8 @@ public class Scene {
 
   protected IterableNumberer<Type> typeNumberer = new ArrayNumberer<Type>();
   protected StringNumberer subSigNumberer = new StringNumberer();
+  protected final Map<NumberedString, MethodSubSignature> methodSubSignatureCache
+      = new ConcurrentHashMap<NumberedString, MethodSubSignature>();
 
   protected Hierarchy activeHierarchy;
   protected FastHierarchy activeFastHierarchy;
@@ -1560,6 +1562,14 @@ public class Scene {
 
   public StringNumberer getSubSigNumberer() {
     return subSigNumberer;
+  }
+
+  MethodSubSignature getCachedMethodSubSignature(NumberedString subsig) {
+    return methodSubSignatureCache.get(subsig);
+  }
+
+  void cacheMethodSubSignature(NumberedString subsig, MethodSubSignature parsed) {
+    methodSubSignatureCache.putIfAbsent(subsig, parsed);
   }
 
   /**

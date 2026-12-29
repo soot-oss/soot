@@ -25,6 +25,7 @@ package soot;
 import com.google.common.base.Joiner;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -55,23 +56,34 @@ public class MethodSubSignature {
 
   public MethodSubSignature(NumberedString subsig) {
     this.numberedSubSig = subsig;
+    Scene sc = Scene.v();
+    MethodSubSignature cached = sc.getCachedMethodSubSignature(subsig);
+    if (cached != null) {
+      this.methodName = cached.methodName;
+      this.returnType = cached.returnType;
+      this.parameterTypes = cached.parameterTypes;
+      return;
+    }
+
     Matcher m = PATTERN_METHOD_SUBSIG.matcher(subsig.toString());
     if (!m.matches()) {
       throw new IllegalArgumentException("Not a valid subsignature: " + subsig);
     }
 
-    Scene sc = Scene.v();
     methodName = m.group(2);
     returnType = sc.getTypeUnsafe(m.group(1), true);
     String parameters = m.group(3);
-    String[] spl = parameters.split(",");
-    parameterTypes = new ArrayList<>(spl.length);
-
     if (parameters != null && !parameters.isEmpty()) {
+      String[] spl = parameters.split(",");
+      ArrayList<Type> parsed = new ArrayList<>(spl.length);
       for (String p : spl) {
-        parameterTypes.add(sc.getTypeUnsafe(p.trim(), true));
+        parsed.add(sc.getTypeUnsafe(p.trim(), true));
       }
+      parameterTypes = Collections.unmodifiableList(parsed);
+    } else {
+      parameterTypes = Collections.emptyList();
     }
+    sc.cacheMethodSubSignature(subsig, this);
   }
 
   public MethodSubSignature(String methodName, Type returnType, List<Type> parameterTypes) {

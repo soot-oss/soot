@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -117,7 +118,8 @@ public class VirtualEdgesSummaries {
     }
   }
 
-  protected final HashMap<MethodSubSignature, InstanceInvokeEdges> instanceinvokeEdges = new LinkedHashMap<>();
+  protected final ConcurrentHashMap<MethodSubSignature, InstanceInvokeEdges> instanceinvokeEdges
+      = new ConcurrentHashMap<>();
   protected final HashMap<String, VirtualEdge> staticinvokeEdges = new LinkedHashMap<>();
 
   protected final Map<Kind, RefType> requiredTypeByKind = new HashMap<>();
@@ -367,10 +369,36 @@ public class VirtualEdgesSummaries {
       //primtype
       return null;
     }
+    if (subsig == null) {
+      return null;
+    }
     InstanceInvokeEdges i = instanceinvokeEdges.get(subsig);
     if (i == null) {
       return null;
     }
+    return matchVirtualEdges(rt, i, subsig);
+  }
+
+  /**
+   * Variant of {@link #getVirtualEdgesMatchingSubSig(Type, MethodSubSignature)} that takes a method reference directly.
+   * {@link MethodSubSignature#MethodSubSignature(SootMethodRef)} simply copies the reference data, so no expression
+   * parsing is required.
+   */
+  public VirtualEdge getVirtualEdgesMatchingSubSig(Type type, SootMethodRef ref) {
+    if (ref == null) {
+      return null;
+    }
+    return getVirtualEdgesMatchingSubSig(type, new MethodSubSignature(ref));
+  }
+
+  public boolean containsInstanceInvoke(SootMethodRef ref) {
+    if (ref == null) {
+      return false;
+    }
+    return instanceinvokeEdges.containsKey(new MethodSubSignature(ref));
+  }
+
+  private VirtualEdge matchVirtualEdges(RefType rt, InstanceInvokeEdges i, MethodSubSignature subsig) {
     if (rt.hasSootClass() && rt.getSootClass().isApplicationClass()) {
       final Scene sc = Scene.v();
       SootMethodRef mr = sc.makeMethodRef(rt.getSootClass(), subsig, true);

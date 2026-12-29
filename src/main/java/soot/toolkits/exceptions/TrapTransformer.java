@@ -22,7 +22,8 @@ package soot.toolkits.exceptions;
  * #L%
  */
 
-import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -45,19 +46,30 @@ import soot.util.MultiMap;
 public abstract class TrapTransformer extends BodyTransformer {
 
   public Set<Unit> getUnitsWithMonitor(UnitGraph ug) {
+    boolean hasMonitor = false;
+    for (Unit u : ug) {
+      if (u instanceof EnterMonitorStmt) {
+        hasMonitor = true;
+        break;
+      }
+    }
+    if (!hasMonitor) {
+      return Collections.emptySet();
+    }
+
     // Idea: Associate each unit with a set of monitors held at that
     // statement
-    MultiMap<Unit, Value> unitMonitors = new HashMultiMap<>();
+    MultiMap<Unit, Value> unitMonitors = new HashMultiMap<>(ug.size());
 
     // Start at the heads of the unit graph
-    List<Unit> workList = new ArrayList<>();
+    ArrayDeque<Unit> workList = new ArrayDeque<>();
     Set<Unit> doneSet = new HashSet<>();
     for (Unit head : ug.getHeads()) {
       workList.add(head);
     }
 
     while (!workList.isEmpty()) {
-      Unit curUnit = workList.remove(0);
+      Unit curUnit = workList.pollFirst();
 
       boolean hasChanged = false;
       Value exitValue = null;

@@ -60,6 +60,8 @@ public class SootMethodRefImpl implements SootMethodRef {
 
   private NumberedString subsig;
 
+  private volatile int cachedHashCode;
+
   /**
    * Constructor.
    *
@@ -362,13 +364,17 @@ public class SootMethodRefImpl implements SootMethodRef {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((declaringClass == null) ? 0 : declaringClass.hashCode());
-    result = prime * result + (isStatic ? 1231 : 1237);
-    result = prime * result + ((name == null) ? 0 : name.hashCode());
-    result = prime * result + ((parameterTypes == null) ? 0 : parameterTypes.hashCode());
-    result = prime * result + ((returnType == null) ? 0 : returnType.hashCode());
+    int result = cachedHashCode;
+    if (result == 0) {
+      final int prime = 31;
+      result = 1;
+      result = prime * result + ((declaringClass == null) ? 0 : declaringClass.hashCode());
+      result = prime * result + (isStatic ? 1231 : 1237);
+      result = prime * result + ((name == null) ? 0 : name.hashCode());
+      result = prime * result + ((parameterTypes == null) ? 0 : parameterTypes.hashCode());
+      result = prime * result + ((returnType == null) ? 0 : returnType.hashCode());
+      cachedHashCode = result;
+    }
     return result;
   }
 

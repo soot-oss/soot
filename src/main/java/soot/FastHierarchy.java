@@ -22,8 +22,8 @@ package soot;
  * #L%
  */
 
-import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
+import com.google.common.collect.Tables;
 
 import java.util.ArrayDeque;
 import java.util.Collection;
@@ -37,13 +37,11 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 
 import soot.dotnet.types.DotNetBasicTypes;
 import soot.jimple.spark.internal.TypeManager;
 import soot.jimple.toolkits.typing.fast.WeakObjectType;
 import soot.options.Options;
-import soot.toolkits.scalar.Pair;
 import soot.util.ConcurrentHashMultiMap;
 import soot.util.MultiMap;
 import soot.util.NumberedString;
@@ -64,7 +62,9 @@ public class FastHierarchy {
   protected final boolean isDotNet = Options.v().src_prec() == Options.src_prec_dotnet;
   protected final int java_version = Options.v().java_version();
 
-  protected Table<SootClass, NumberedString, SootMethod> typeToVtbl = HashBasedTable.create();
+  protected Table<SootClass, NumberedString, SootMethod> typeToVtbl = Tables.newCustomTable(
+      new ConcurrentHashMap<SootClass, Map<NumberedString, SootMethod>>(),
+      () -> new ConcurrentHashMap<NumberedString, SootMethod>());
 
   /**
    * This map holds all key,value pairs such that value.getSuperclass() == key. This is one of the three maps that hold the
@@ -103,8 +103,8 @@ public class FastHierarchy {
    */
   protected Map<SootClass, Interval> classToInterval = new HashMap<SootClass, Interval>();
 
-  protected Map<Pair<SootClass, SootMethodRef>, Set<SootMethod>> methodRefToAbstractMethods
-      = new ConcurrentHashMap<Pair<SootClass, SootMethodRef>, Set<SootMethod>>();
+  protected Map<SootClass, ConcurrentHashMap<SootMethodRef, Set<SootMethod>>> methodRefToAbstractMethods
+      = new ConcurrentHashMap<SootClass, ConcurrentHashMap<SootMethodRef, Set<SootMethod>>>();
 
   protected final Scene sc;
   protected final RefType rtObject;
@@ -116,15 +116,6 @@ public class FastHierarchy {
   protected final RefType cilIconvertible;
   protected final RefType cilIequatable1;
   protected final RefType cilIformattable;
-  private Function<Pair<SootClass, SootMethodRef>, Set<SootMethod>> abstractMethodComputation
-      = new Function<Pair<SootClass, SootMethodRef>, Set<SootMethod>>() {
-
-        @Override
-        public Set<SootMethod> apply(Pair<SootClass, SootMethodRef> arg0) {
-          return doResolveAbstractDispatch(arg0.getO1(), arg0.getO2());
-        }
-
-      };
 
   public static class Interval {
     public int lower;
@@ -487,22 +478,43 @@ public class FastHierarchy {
    */
   protected boolean canStoreClassClassic(final SootClass child, final SootClass parent) {
     final boolean parentIsInterface = parent.isInterface();
-    ArrayDeque<SootClass> children = new ArrayDeque<>();
-    children.add(child);
-    for (SootClass p; (p = children.poll()) != null;) {
-      for (SootClass sc = p; sc != null;) {
+    // Fast path: check the child's superclass chain. If the parent is an
+    // interface, also check directly implemented interfaces while walking the
+    // chain. Interface hierarchies are only traversed when needed.
+    ArrayDeque<SootClass> interfaces = null;
+    for (SootClass sc = child; sc != null; sc = sc.getSuperclassUnsafe()) {
+      if (sc == parent) {
+        return true;
+      }
+      if (parentIsInterface) {
+        for (SootClass interf : sc.getInterfaces()) {
+          if (interf == parent) {
+            return true;
+          }
+          if (interfaces == null) {
+            interfaces = new ArrayDeque<SootClass>();
+          }
+          interfaces.add(interf);
+        }
+      }
+    }
+    if (!parentIsInterface || interfaces == null) {
+      return false;
+    }
+    for (SootClass p; (p = interfaces.poll()) != null;) {
+      if (p == parent) {
+        return true;
+      }
+      for (SootClass sc = p; sc != null; sc = sc.getSuperclassUnsafe()) {
         if (sc == parent) {
           return true;
         }
-        if (parentIsInterface) {
-          for (SootClass interf : sc.getInterfaces()) {
-            if (interf == parent) {
-              return true;
-            }
-            children.push(interf);
+        for (SootClass interf : sc.getInterfaces()) {
+          if (interf == parent) {
+            return true;
           }
+          interfaces.push(interf);
         }
-        sc = sc.getSuperclassUnsafe();
       }
     }
     return false;
@@ -694,8 +706,9 @@ public class FastHierarchy {
    *          The declared type C
    */
   public Set<SootMethod> resolveAbstractDispatch(SootClass baseType, SootMethodRef m) {
-    Pair<SootClass, SootMethodRef> pair = new Pair<>(baseType, m);
-    return methodRefToAbstractMethods.computeIfAbsent(pair, abstractMethodComputation);
+    ConcurrentHashMap<SootMethodRef, Set<SootMethod>> cache =
+        methodRefToAbstractMethods.computeIfAbsent(baseType, k -> new ConcurrentHashMap<>());
+    return cache.computeIfAbsent(m, k -> doResolveAbstractDispatch(baseType, k));
   }
 
   protected Set<SootMethod> doResolveAbstractDispatch(SootClass baseType, SootMethodRef m) {
@@ -811,7 +824,7 @@ public class FastHierarchy {
    * @return The concrete method o.f() to call
    */
   public SootMethod resolveMethod(SootClass baseType, SootMethodRef m, boolean allowAbstract) {
-    return resolveMethod(baseType, m, allowAbstract, new HashSet<>());
+    return resolveMethod(baseType, m, allowAbstract, null);
   }
 
   /**
@@ -860,8 +873,7 @@ public class FastHierarchy {
    */
   public SootMethod resolveMethod(SootClass baseType, SootClass declaringClass, String name, List<Type> parameterTypes,
       Type returnType, boolean allowAbstract) {
-    return resolveMethod(baseType, declaringClass, name, parameterTypes, returnType, allowAbstract, false, new HashSet<>(),
-        null);
+    return resolveMethod(baseType, declaringClass, name, parameterTypes, returnType, allowAbstract, false, null, null);
   }
 
   /**
@@ -885,7 +897,7 @@ public class FastHierarchy {
    */
   public SootMethod resolveMethod(SootClass baseType, SootClass declaringClass, String name, List<Type> parameterTypes,
       Type returnType, boolean allowAbstract, NumberedString subsignature) {
-    return resolveMethod(baseType, declaringClass, name, parameterTypes, returnType, allowAbstract, false, new HashSet<>(),
+    return resolveMethod(baseType, declaringClass, name, parameterTypes, returnType, allowAbstract, false, null,
         subsignature);
   }
 
@@ -912,8 +924,8 @@ public class FastHierarchy {
    */
   public SootMethod resolveMethod(SootClass baseType, SootClass declaringClass, String name, List<Type> parameterTypes,
       Type returnType, boolean allowAbstract, boolean allowStatic, NumberedString subsignature) {
-    return resolveMethod(baseType, declaringClass, name, parameterTypes, returnType, allowAbstract, allowStatic,
-        new HashSet<>(), subsignature);
+    return resolveMethod(baseType, declaringClass, name, parameterTypes, returnType, allowAbstract, allowStatic, null,
+        subsignature);
   }
 
   /**
@@ -954,7 +966,8 @@ public class FastHierarchy {
 
     // When there is no proper dispatch found, we simply return null to let the caller decide what to do
     SootMethod candidate = null;
-    boolean calleeExist = declaringClass.getMethodUnsafe(subsignature) != null;
+    boolean calleeExist = false;
+    boolean calleeExistComputed = false;
     for (SootClass concreteType = baseType; concreteType != null;) {
       SootMethod previouslyResolvedMethod = typeToVtbl.get(concreteType, methodSignature);
       if (previouslyResolvedMethod != null && previouslyResolvedMethod.getDeclaringClass() != null) {
@@ -973,6 +986,10 @@ public class FastHierarchy {
 
       candidate = getSignaturePolymorphicMethod(concreteType, name, parameterTypes, returnType);
       if (candidate != null && (allowStatic || !candidate.isStatic())) {
+        if (!calleeExistComputed) {
+          calleeExist = declaringClass.getMethodUnsafe(methodSignature) != null;
+          calleeExistComputed = true;
+        }
         if (!calleeExist || isVisible(concreteType, declaringClass, candidate.getModifiers())) {
           if (!allowAbstract && candidate.isAbstract()) {
             candidate = null;
@@ -1025,7 +1042,9 @@ public class FastHierarchy {
         concreteType = concreteType.getSuperclassUnsafe();
       }
 
-      ignoreList.addAll(interfaceIgnoreList);
+      if (ignoreList != null) {
+        ignoreList.addAll(interfaceIgnoreList);
+      }
     }
 
     if (candidate != null &&

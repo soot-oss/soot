@@ -1011,6 +1011,18 @@ public class SootClass extends AbstractHost {
 
     this.fixedShortName = null;
     this.fixedPackageName = null;
+
+    // Signatures and cached string representations of members include the class name.
+    if (fields != null) {
+      for (SootField field : fields) {
+        field.invalidateCaches();
+      }
+    }
+    if (methodList != null) {
+      for (SootMethod method : methodList) {
+        method.invalidateCaches();
+      }
+    }
   }
 
   /**

@@ -107,6 +107,22 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
   protected NumberedString subsignature;
 
   /**
+   * Cached derived values. These are invalidated whenever an underlying field changes.
+   */
+  protected volatile SootMethodRef methodRef;
+  protected volatile List<Type> parameterTypesList;
+
+  /**
+   * Invalidates all cached values derived from this method's mutable fields.
+   */
+  protected void invalidateCaches() {
+    this.sig = null;
+    this.subSig = null;
+    this.methodRef = null;
+    this.parameterTypesList = null;
+  }
+
+  /**
    * Constructs a {@link SootMethod} with the given name, parameter types and return type.
    */
   public SootMethod(String name, List<Type> parameterTypes, Type returnType) {
@@ -165,8 +181,7 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
       oldDeclaringClass.removeMethod(this);
     }
     this.name = name;
-    this.sig = null;
-    this.subSig = null;
+    invalidateCaches();
     this.subsignature = Scene.v().getSubSigNumberer().findOrAdd(getSubSignature());
     if (wasDeclared) {
       oldDeclaringClass.addMethod(this);
@@ -180,7 +195,7 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
     // We could call setDeclared here, however, when SootClass adds a method, it checks isDeclared
     // and throws an exception if set. So we currently cannot call setDeclared here.
     this.declaringClass = declClass;
-    this.sig = null;
+    invalidateCaches();
   }
 
   /**
@@ -196,6 +211,7 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
 
   public void setDeclared(boolean isDeclared) {
     this.isDeclared = isDeclared;
+    invalidateCaches();
   }
 
   /**
@@ -254,7 +270,10 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
    */
   @Override
   public void setModifiers(int modifiers) {
-    this.modifiers = modifiers;
+    if (this.modifiers != modifiers) {
+      this.modifiers = modifiers;
+      invalidateCaches();
+    }
   }
 
   /**
@@ -275,8 +294,7 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
       oldDeclaringClass.removeMethod(this);
     }
     this.returnType = t;
-    this.sig = null;
-    this.subSig = null;
+    invalidateCaches();
     this.subsignature = Scene.v().getSubSigNumberer().findOrAdd(getSubSignature());
     if (wasDeclared) {
       oldDeclaringClass.addMethod(this);
@@ -303,7 +321,15 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
    */
   @Override
   public List<Type> getParameterTypes() {
-    return parameterTypes == null ? Collections.<Type>emptyList() : Arrays.asList(parameterTypes);
+    if (parameterTypes == null) {
+      return Collections.emptyList();
+    }
+    List<Type> list = parameterTypesList;
+    if (list == null) {
+      list = Arrays.asList(parameterTypes);
+      parameterTypesList = list;
+    }
+    return list;
   }
 
   /**
@@ -316,8 +342,7 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
       oldDeclaringClass.removeMethod(this);
     }
     this.parameterTypes = l.toArray(new Type[l.size()]);
-    this.sig = null;
-    this.subSig = null;
+    invalidateCaches();
     this.subsignature = Scene.v().getSubSigNumberer().findOrAdd(getSubSignature());
     if (wasDeclared) {
       oldDeclaringClass.addMethod(this);
@@ -839,8 +864,21 @@ public class SootMethod extends AbstractHost implements ClassMember, MethodOrMet
   }
 
   public SootMethodRef makeRef() {
-    return Scene.v().makeMethodRef(declaringClass, name, parameterTypes == null ? null : Arrays.asList(parameterTypes),
-        returnType, isStatic());
+    SootMethodRef ref = methodRef;
+    if (ref == null) {
+      synchronized (this) {
+        ref = methodRef;
+        if (ref == null) {
+          methodRef = ref = createMethodRef();
+        }
+      }
+    }
+    return ref;
+  }
+
+  protected SootMethodRef createMethodRef() {
+    return Scene.v().makeMethodRef(declaringClass, name, parameterTypes == null ? null : getParameterTypes(), returnType,
+        isStatic());
   }
 
   public boolean isValidResolve(SootMethodRef ref) {

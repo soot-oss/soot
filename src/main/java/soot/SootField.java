@@ -42,6 +42,13 @@ public class SootField extends AbstractHost implements ClassMember, SparkField, 
   protected boolean isPhantom = false;
   protected volatile String sig;
   protected volatile String subSig;
+  protected volatile SootFieldRef fieldRef;
+
+  protected void invalidateCaches() {
+    this.sig = null;
+    this.subSig = null;
+    this.fieldRef = null;
+  }
 
   /**
    * Constructs a Soot field with the given name, type and modifiers.
@@ -116,7 +123,7 @@ public class SootField extends AbstractHost implements ClassMember, SparkField, 
 
   public synchronized void setDeclaringClass(SootClass sc) {
     this.declaringClass = sc;
-    this.sig = null;
+    invalidateCaches();
   }
 
   @Override
@@ -144,6 +151,7 @@ public class SootField extends AbstractHost implements ClassMember, SparkField, 
 
   public void setDeclared(boolean isDeclared) {
     this.isDeclared = isDeclared;
+    invalidateCaches();
   }
 
   public String getName() {
@@ -153,8 +161,7 @@ public class SootField extends AbstractHost implements ClassMember, SparkField, 
   public synchronized void setName(String name) {
     if (name != null) {
       this.name = name;
-      this.sig = null;
-      this.subSig = null;
+      invalidateCaches();
     }
   }
 
@@ -166,8 +173,7 @@ public class SootField extends AbstractHost implements ClassMember, SparkField, 
   public synchronized void setType(Type t) {
     if (t != null) {
       this.type = t;
-      this.sig = null;
-      this.subSig = null;
+      invalidateCaches();
     }
   }
 
@@ -212,7 +218,10 @@ public class SootField extends AbstractHost implements ClassMember, SparkField, 
 
   @Override
   public void setModifiers(int modifiers) {
-    this.modifiers = modifiers;
+    if (this.modifiers != modifiers) {
+      this.modifiers = modifiers;
+      invalidateCaches();
+    }
   }
 
   @Override
@@ -240,6 +249,19 @@ public class SootField extends AbstractHost implements ClassMember, SparkField, 
   }
 
   public SootFieldRef makeRef() {
+    SootFieldRef ref = fieldRef;
+    if (ref == null) {
+      synchronized (this) {
+        ref = fieldRef;
+        if (ref == null) {
+          fieldRef = ref = createFieldRef();
+        }
+      }
+    }
+    return ref;
+  }
+
+  protected SootFieldRef createFieldRef() {
     return Scene.v().makeFieldRef(declaringClass, name, type, isStatic());
   }
 
