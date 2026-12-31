@@ -78,11 +78,9 @@ public class CFGOptionMatcher {
    *           if <code>quarry</code> matches none of the option names, or if it matches more than one.
    */
   public CFGOption match(String quarry) throws soot.CompilationDeathException {
-    String uncasedQuarry = quarry.toLowerCase();
     int match = -1;
     for (int i = 0; i < options.length; i++) {
-      String uncasedName = options[i].name().toLowerCase();
-      if (uncasedName.startsWith(uncasedQuarry)) {
+      if (options[i].name().regionMatches(true, 0, quarry, 0, quarry.length())) {
         if (match == -1) {
           match = i;
         } else {
