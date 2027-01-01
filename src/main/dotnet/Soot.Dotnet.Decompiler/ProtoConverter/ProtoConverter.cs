@@ -103,9 +103,11 @@ namespace Soot.Dotnet.Decompiler.ProtoConverter
             if (container?.Blocks == null || container.Blocks.Count == 0)
                 return;
 
-            // if void method remove "leave block x" instruction
+            // remove trailing "leave block x" no-op instructions, but preserve
+            // leaves that carry a return value (they implement the method return)
             if (container.Blocks.Last().Instructions.Last() is Leave i &&
-                i.TargetLabel.Equals(container.Blocks.Last().Label))
+                i.TargetLabel.Equals(container.Blocks.Last().Label) &&
+                i.Value is Nop)
                 container.Blocks.Last().Instructions.RemoveAt(container.Blocks.Last().Instructions.Count - 1);
         }
     }

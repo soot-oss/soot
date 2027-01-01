@@ -23,6 +23,7 @@ package soot.dotnet.instructions;
  */
 
 import soot.Body;
+import soot.Local;
 import soot.Scene;
 import soot.SootClass;
 import soot.SootFieldRef;
@@ -45,7 +46,11 @@ public class CilLdsFldaInstruction extends AbstractCilnstruction {
 
   @Override
   public void jimplify(Body jb) {
-    throw new NoStatementInstructionException(instruction);
+    Value expr = jimplifyExpr(jb);
+    if (expr != null) {
+      Local tmp = createTempVar(jb, expr.getType());
+      jb.getUnits().add(Jimple.v().newAssignStmt(tmp, expr));
+    }
   }
 
   @Override

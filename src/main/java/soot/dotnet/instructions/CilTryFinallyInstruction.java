@@ -34,6 +34,9 @@ import soot.Value;
 import soot.dotnet.exceptions.NoExpressionInstructionException;
 import soot.dotnet.members.method.DotnetBody;
 import soot.dotnet.proto.ProtoIlInstructions;
+import soot.jimple.GotoStmt;
+import soot.jimple.LookupSwitchStmt;
+import soot.jimple.TableSwitchStmt;
 
 /**
  * Try-Finally block: finally block has to be cloned to every exit statement in the paths (rewrite), because in .NET
@@ -67,7 +70,7 @@ public class CilTryFinallyInstruction extends AbstractCilnstruction {
     }
     ArrayList<Unit> tmpUnits = new ArrayList<>();
     for (Unit unit : tryContainerBlock.getUnits()) {
-      if (CilBlockContainer.isExitStmt(unit)) {
+      if (CilBlockContainer.isExitStmt(unit) || unit.hasTag("DotnetLeave")) {
         tmpUnits.add(unit);
       }
     }
@@ -78,6 +81,21 @@ public class CilTryFinallyInstruction extends AbstractCilnstruction {
       tryContainerBlock.getUnits().insertBefore(cloneFinallyBlock.getUnits(), unit);
       // tryContainerBlock.getLocals().addAll(cloneFinallyBlock.getLocals());
       tryContainerBlock.getTraps().addAll(cloneFinallyBlock.getTraps());
+    }
+    // The ILSpy block for the try body may end by falling through (e.g. its trailing
+    // leave instruction is represented as the block's final instruction and dropped).
+    // In that case, the finally block must still run before control continues after
+    // the try/finally construct.
+    if (!tryContainerBlock.getUnits().isEmpty()) {
+      Unit last = tryContainerBlock.getUnits().getLast();
+      boolean fallsThrough = !(CilBlockContainer.isExitStmt(last) || last instanceof GotoStmt
+          || last instanceof TableSwitchStmt || last instanceof LookupSwitchStmt);
+      if (fallsThrough) {
+        finallyBlockContainerBody.setMethod(Scene.v().makeSootMethod("", new ArrayList<>(), RefType.v("")));
+        Body cloneFinallyBlock = (Body) finallyBlockContainerBody.clone(true);
+        tryContainerBlock.getUnits().addAll(cloneFinallyBlock.getUnits());
+        tryContainerBlock.getTraps().addAll(cloneFinallyBlock.getTraps());
+      }
     }
     for (Map.Entry<Trap, Unit> trapMap : tmpTrapEnds.entrySet()) {
       trapMap.getKey().setEndUnit(trapMap.getValue());
