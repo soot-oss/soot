@@ -143,6 +143,7 @@ namespace Soot.Dotnet.Decompiler.ProtoConverter
                     protoMsg.Right = VisitIlAst(i.Right);
                     protoMsg.Operator = EnumConverter.ToIlBinaryNumericOperatorEnum(i.Operator);
                     protoMsg.CheckForOverflow = i.CheckForOverflow;
+                    protoMsg.Sign = EnumConverter.ToIlSignEnum(i.Sign);
                     break;
                 case Branch i:
                     protoMsg.OpCode = IlInstructionMsg.Types.IlOpCode.Branch;
