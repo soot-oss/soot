@@ -41,17 +41,32 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
 
   private static final long serialVersionUID = -3182515910302586044L;
 
-  private final Map<K, ConcurrentMap<V, V>> m = new ConcurrentHashMap<K, ConcurrentMap<V, V>>(0);
+  private static final class ValueSet<V> implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
+    final ConcurrentMap<V, V> map;
+    final Set<V> unmodifiableView;
 
-  private final Function<? super K, ? extends ConcurrentMap<V, V>> createNewSet
-      = new Function<Object, ConcurrentMap<V, V>>() {
+    ValueSet(ConcurrentMap<V, V> map) {
+      this.map = map;
+      this.unmodifiableView = Collections.unmodifiableSet(map.keySet());
+    }
 
-        @Override
-        public ConcurrentMap<V, V> apply(Object t) {
-          return newSet();
-        }
+    @Override
+    public String toString() {
+      return map.toString();
+    }
+  }
 
-      };
+  private final Map<K, ValueSet<V>> m = new ConcurrentHashMap<K, ValueSet<V>>(0);
+
+  private final Function<? super K, ? extends ValueSet<V>> createNewSet = new Function<Object, ValueSet<V>>() {
+
+    @Override
+    public ValueSet<V> apply(Object t) {
+      return new ValueSet<V>(newSet());
+    }
+
+  };
 
   public ConcurrentHashMultiMap() {
   }
@@ -72,8 +87,8 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
 
   @Override
   public boolean containsValue(V value) {
-    for (Map<V, V> s : m.values()) {
-      if (s.containsKey(value)) {
+    for (ValueSet<V> s : m.values()) {
+      if (s.map.containsKey(value)) {
         return true;
       }
     }
@@ -85,8 +100,7 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
   }
 
   private ConcurrentMap<V, V> findSet(K key) {
-    ConcurrentMap<V, V> s = m.computeIfAbsent(key, createNewSet);
-    return s;
+    return m.computeIfAbsent(key, createNewSet).map;
   }
 
   @Override
@@ -98,7 +112,21 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
     return findSet(key).putIfAbsent(value, value);
   }
 
-  private class PutAllCreate implements Function<Object, ConcurrentMap<V, V>> {
+  /**
+   * Adds a value to the set for the given key and returns whether the key was newly
+   * created.
+   */
+  public boolean putAndCheckKeyCreated(K key, V value) {
+    boolean[] keyCreated = new boolean[1];
+    ConcurrentMap<V, V> s = m.computeIfAbsent(key, k -> {
+      keyCreated[0] = true;
+      return new ValueSet<V>(newSet());
+    }).map;
+    s.put(value, value);
+    return keyCreated[0];
+  }
+
+  private class PutAllCreate implements Function<Object, ValueSet<V>> {
 
     private Collection<V> values;
     private Boolean result;
@@ -108,7 +136,7 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
     }
 
     @Override
-    public ConcurrentMap<V, V> apply(Object t) {
+    public ValueSet<V> apply(Object t) {
       ConcurrentMap<V, V> newSet = newSet();
       result = false;
       for (V v : values) {
@@ -116,7 +144,7 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
           result = true;
         }
       }
-      return newSet;
+      return new ValueSet<V>(newSet);
     }
 
   }
@@ -128,7 +156,7 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
     }
 
     PutAllCreate create = new PutAllCreate(values);
-    ConcurrentMap<V, V> s = m.computeIfAbsent(key, create);
+    ConcurrentMap<V, V> s = m.computeIfAbsent(key, create).map;
 
     Boolean r = create.result;
     if (r != null) {
@@ -147,10 +175,11 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
 
   @Override
   public boolean remove(K key, V value) {
-    Map<V, V> s = m.get(key);
-    if (s == null) {
+    ValueSet<V> entry = m.get(key);
+    if (entry == null) {
       return false;
     }
+    ConcurrentMap<V, V> s = entry.map;
     boolean ret = s.remove(value) != null;
     if (s.isEmpty()) {
       m.remove(key);
@@ -165,10 +194,11 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
 
   @Override
   public boolean removeAll(K key, Collection<V> values) {
-    Map<V, V> s = m.get(key);
-    if (s == null) {
+    ValueSet<V> entry = m.get(key);
+    if (entry == null) {
       return false;
     }
+    ConcurrentMap<V, V> s = entry.map;
     boolean ret = false;
     for (V v : values) {
       if (s.remove(v) != null) {
@@ -183,11 +213,11 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
 
   @Override
   public Set<V> get(K o) {
-    Map<V, V> ret = m.get(o);
+    ValueSet<V> ret = m.get(o);
     if (ret == null) {
       return Collections.emptySet();
     } else {
-      return Collections.unmodifiableSet(ret.keySet());
+      return ret.unmodifiableView;
     }
   }
 
@@ -199,8 +229,8 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
   @Override
   public Set<V> values() {
     Set<V> ret = new HashSet<V>(m.size());
-    for (Map<V, V> s : m.values()) {
-      ret.addAll(s.keySet());
+    for (ValueSet<V> s : m.values()) {
+      ret.addAll(s.map.keySet());
     }
     return ret;
   }
@@ -215,8 +245,8 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
     if (!keySet().equals(mm.keySet())) {
       return false;
     }
-    for (Map.Entry<K, ConcurrentMap<V, V>> e : m.entrySet()) {
-      Map<V, V> s = e.getValue();
+    for (Map.Entry<K, ValueSet<V>> e : m.entrySet()) {
+      Map<V, V> s = e.getValue().map;
       if (!s.equals(mm.get(e.getKey()))) {
         return false;
       }
@@ -226,7 +256,11 @@ public class ConcurrentHashMultiMap<K, V> extends AbstractMultiMap<K, V> {
 
   @Override
   public int hashCode() {
-    return m.hashCode();
+    int result = 0;
+    for (Map.Entry<K, ValueSet<V>> e : m.entrySet()) {
+      result += e.getKey().hashCode() ^ e.getValue().map.hashCode();
+    }
+    return result;
   }
 
   @Override

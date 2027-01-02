@@ -64,6 +64,7 @@ public class DotnetBodyVariableManager {
   public final LocalGenerator localGenerator;
   private final Set<String> localsToCast = new HashSet<>();
   private final Map<Local, Local> localsToReference = new HashMap<>();
+  private final Map<Local, Value> localAddressAliases = new HashMap<>();
 
   public DotnetBodyVariableManager(DotnetBody dotnetBody, Body mainJb) {
     this.dotnetBody = dotnetBody;
@@ -263,5 +264,17 @@ public class DotnetBodyVariableManager {
 
   public Local getReferenceLocal(Local element) {
     return localsToReference.get(element);
+  }
+
+  public void setLocalAddressAlias(Local slot, Value target) {
+    if (target == null) {
+      localAddressAliases.remove(slot);
+    } else {
+      localAddressAliases.put(slot, target);
+    }
+  }
+
+  public Value getLocalAddressAlias(Local slot) {
+    return localAddressAliases.get(slot);
   }
 }

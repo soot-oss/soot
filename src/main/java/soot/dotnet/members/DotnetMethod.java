@@ -37,6 +37,7 @@ import soot.SootMethod;
 import soot.SootResolver;
 import soot.SourceLocator;
 import soot.Type;
+import soot.dexpler.Util;
 import soot.dotnet.AssemblyFile;
 import soot.dotnet.members.method.DotnetBody;
 import soot.dotnet.members.method.DotnetMethodParameter;
@@ -249,7 +250,11 @@ public class DotnetMethod extends AbstractDotnetMember {
       if (Options.v().ignore_methodsource_error()) {
         logger.warn("Ignore errors in generation due to the set parameter. Generate empty Jimple Body.");
         b = Jimple.v().newBody(sootMethod);
-        DotnetBody.resolveEmptyJimpleBody(b, sootMethod);
+        b.insertIdentityStmts();
+        Util.emptyBody(b);
+        Util.addExceptionAfterUnit(b, DotNetBasicTypes.SYSTEM_EXCEPTION, b.getUnits().getLast(),
+            "Error while generating jimple body of " + dotnetMethodType.name() + " " + sootMethod.getName()
+                + " declared in class " + declaringClass.getName() + ": " + e);
       } else {
         throw e;
       }

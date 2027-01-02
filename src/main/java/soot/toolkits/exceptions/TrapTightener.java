@@ -87,7 +87,7 @@ public final class TrapTightener extends TrapTransformer {
     if (trapChain.size() > 0) {
       boolean removedTraps = false;
       ExceptionalUnitGraph graph = ExceptionalUnitGraphFactory.createExceptionalUnitGraph(body, throwAnalysis);
-      Set<Unit> unitsWithMonitor = getUnitsWithMonitor(graph);
+      Set<Unit> unitsWithMonitor = null;
 
       for (Iterator<Trap> trapIt = trapChain.iterator(); trapIt.hasNext();) {
         Trap trap = trapIt.next();
@@ -106,18 +106,30 @@ public final class TrapTightener extends TrapTransformer {
           // If this is the catch-all block and the current unit has
           // an,
           // active monitor, we need to keep the block
-          if (isCatchAll && unitsWithMonitor.contains(u)) {
-            if (firstTrappedThrower == null) {
-              firstTrappedThrower = u;
+          if (isCatchAll) {
+            if (unitsWithMonitor == null) {
+              unitsWithMonitor = getUnitsWithMonitor(graph);
             }
-            break;
+            if (unitsWithMonitor.contains(u)) {
+              if (firstTrappedThrower == null) {
+                firstTrappedThrower = u;
+              }
+              break;
+            }
           }
         }
         if (firstTrappedThrower != null) {
           for (Unit u = lastTrappedUnit; u != null; u = unitChain.getPredOf(u)) {
             // If this is the catch-all block and the current unit
             // has an, active monitor, we need to keep the block
-            if (mightThrowTo(graph, u, trap) || (isCatchAll && unitsWithMonitor.contains(u))) {
+            boolean keepForThrow = mightThrowTo(graph, u, trap);
+            if (!keepForThrow && isCatchAll) {
+              if (unitsWithMonitor == null) {
+                unitsWithMonitor = getUnitsWithMonitor(graph);
+              }
+              keepForThrow = unitsWithMonitor.contains(u);
+            }
+            if (keepForThrow) {
               lastTrappedThrower = u;
               break;
             }

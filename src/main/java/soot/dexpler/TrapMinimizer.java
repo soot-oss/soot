@@ -70,7 +70,7 @@ public class TrapMinimizer extends TrapTransformer {
 
     ExceptionalUnitGraph eug = ExceptionalUnitGraphFactory.createExceptionalUnitGraph(b, DalvikThrowAnalysis.v(),
         Options.v().omit_excepting_unit_edges());
-    Set<Unit> unitsWithMonitor = getUnitsWithMonitor(eug);
+    Set<Unit> unitsWithMonitor = null;
 
     Map<Trap, List<Trap>> replaceTrapBy = new HashMap<Trap, List<Trap>>(b.getTraps().size());
     boolean updateTrap = false;
@@ -95,8 +95,13 @@ public class TrapMinimizer extends TrapTransformer {
 
         // If this is the catch-all block and the current unit has an,
         // active monitor, we need to keep the block
-        if (tr.getException().getName().equals("java.lang.Throwable") && unitsWithMonitor.contains(u)) {
-          goesToHandler = true;
+        if (tr.getException().getName().equals("java.lang.Throwable")) {
+          if (unitsWithMonitor == null) {
+            unitsWithMonitor = getUnitsWithMonitor(eug);
+          }
+          if (unitsWithMonitor.contains(u)) {
+            goesToHandler = true;
+          }
         }
 
         // check if the current unit has an edge to the current trap's

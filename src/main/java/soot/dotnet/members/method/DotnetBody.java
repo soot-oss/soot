@@ -37,10 +37,7 @@ import soot.BooleanConstant;
 import soot.ByteConstant;
 import soot.Immediate;
 import soot.Local;
-import soot.LocalGenerator;
-import soot.PrimType;
 import soot.RefType;
-import soot.Scene;
 import soot.SootField;
 import soot.SootMethod;
 import soot.Type;
@@ -48,15 +45,16 @@ import soot.Unit;
 import soot.UnitPatchingChain;
 import soot.Value;
 import soot.ValueBox;
-import soot.VoidType;
+import soot.dexpler.Util;
 import soot.dotnet.instructions.CilBlockContainer;
 import soot.dotnet.members.ByReferenceWrapperGenerator;
 import soot.dotnet.members.DotnetMethod;
 import soot.dotnet.members.InitialFieldTagValue;
 import soot.dotnet.proto.ProtoIlInstructions;
 import soot.dotnet.proto.ProtoIlInstructions.IlFunctionMsg;
-import soot.dotnet.types.DotnetTypeFactory;
+import soot.dotnet.types.DotNetBasicTypes;
 import soot.dotnet.types.StructTag;
+import soot.dotnet.values.FunctionPointerConstant;
 import soot.dotnet.values.FunctionPointerConstant;
 import soot.jimple.AssignStmt;
 import soot.jimple.CastExpr;
@@ -69,7 +67,6 @@ import soot.jimple.InvokeStmt;
 import soot.jimple.Jimple;
 import soot.jimple.JimpleBody;
 import soot.jimple.NewExpr;
-import soot.jimple.NullConstant;
 import soot.jimple.SpecialInvokeExpr;
 import soot.jimple.Stmt;
 import soot.jimple.toolkits.base.Aggregator;
@@ -418,36 +415,11 @@ public class DotnetBody {
 
   public static JimpleBody getEmptyJimpleBody(SootMethod m) {
     JimpleBody b = Jimple.v().newBody(m);
-    resolveEmptyJimpleBody(b, m);
+    b.insertIdentityStmts();
+    Util.emptyBody(b);
+    Util.addExceptionAfterUnit(b, DotNetBasicTypes.SYSTEM_EXCEPTION, b.getUnits().getLast(),
+        "Error while generating jimple body of " + m.getSignature());
     return b;
-  }
-
-  public static void resolveEmptyJimpleBody(JimpleBody b, SootMethod m) {
-    Jimple j = Jimple.v();
-    // if not static add this stmt
-    if (!m.isStatic()) {
-      RefType thisType = m.getDeclaringClass().getType();
-      Local l = j.newLocal("this", thisType);
-      IdentityStmt identityStmt = j.newIdentityStmt(l, j.newThisRef(thisType));
-      b.getLocals().add(l);
-      b.getUnits().add(identityStmt);
-    }
-    // parameters
-    for (int i = 0; i < m.getParameterCount(); i++) {
-      Type parameterType = m.getParameterType(i);
-      Local paramLocal = j.newLocal("arg" + i, parameterType);
-      b.getLocals().add(paramLocal);
-      b.getUnits().add(j.newIdentityStmt(paramLocal, j.newParameterRef(parameterType, i)));
-    }
-    LocalGenerator lg = Scene.v().createLocalGenerator(b);
-    b.getUnits().add(j.newThrowStmt(lg.generateLocal(soot.RefType.v("java.lang.Throwable"))));
-    if (m.getReturnType() instanceof VoidType) {
-      b.getUnits().add(j.newReturnVoidStmt());
-    } else if (m.getReturnType() instanceof PrimType) {
-      b.getUnits().add(j.newReturnStmt(DotnetTypeFactory.initType(m.getReturnType())));
-    } else {
-      b.getUnits().add(j.newReturnStmt(NullConstant.v()));
-    }
   }
 
 }

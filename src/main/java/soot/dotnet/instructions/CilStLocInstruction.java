@@ -58,10 +58,14 @@ public class CilStLocInstruction extends AbstractCilnstruction {
 
     Local variable = dotnetBody.variableManager.addOrGetVariable(instruction.getVariable(), jb);
     Value value;
+    Value rawValue = null;
     if (instruction.getValueInstruction().getOpCode() == IlOpCode.LDELEMA) {
       CilInstruction cilExpr = new CilLdElemaInstruction(instruction.getValueInstruction(), dotnetBody, cilBlock, variable);
       value = cilExpr.jimplifyExpr(jb);
 
+      if (instruction.getVariable().getVariableKind() == ProtoIlInstructions.IlVariableMsg.IlVariableKind.STACKSLOT) {
+        dotnetBody.variableManager.setLocalAddressAlias(variable, null);
+      }
       AssignStmt astm = Jimple.v().newAssignStmt(variable, ArrayByReferenceWrapperGenerator.createGet(value));
       jb.getUnits().add(astm);
       return;
@@ -69,7 +73,18 @@ public class CilStLocInstruction extends AbstractCilnstruction {
       CilInstruction cilExpr
           = CilInstructionFactory.fromInstructionMsg(instruction.getValueInstruction(), dotnetBody, cilBlock);
       value = cilExpr.jimplifyExpr(jb);
+      rawValue = value;
       value = simplifyComplexExpression(jb, value);
+    }
+
+    if (instruction.getVariable().getVariableKind() == ProtoIlInstructions.IlVariableMsg.IlVariableKind.STACKSLOT) {
+      IlOpCode valueOp = instruction.getValueInstruction().getOpCode();
+      if ((valueOp == IlOpCode.LDLOCA || valueOp == IlOpCode.LDFLDA || valueOp == IlOpCode.LDSFLDA)
+          && rawValue != null) {
+        dotnetBody.variableManager.setLocalAddressAlias(variable, rawValue);
+      } else {
+        dotnetBody.variableManager.setLocalAddressAlias(variable, null);
+      }
     }
 
     Local ref = dotnetBody.variableManager.getReferenceLocal(variable);

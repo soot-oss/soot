@@ -23,10 +23,12 @@ package soot.dotnet.instructions;
  */
 
 import soot.Body;
+import soot.Local;
 import soot.Value;
 import soot.dotnet.exceptions.NoStatementInstructionException;
 import soot.dotnet.members.method.DotnetBody;
 import soot.dotnet.proto.ProtoIlInstructions;
+import soot.dotnet.proto.ProtoIlInstructions.IlInstructionMsg.IlOpCode;
 
 /**
  * Load a local variable
@@ -44,6 +46,13 @@ public class CilLdLocInstruction extends AbstractCilnstruction {
 
   @Override
   public Value jimplifyExpr(Body jb) {
-    return dotnetBody.variableManager.addOrGetVariable(instruction.getVariable(), jb);
+    Local variable = dotnetBody.variableManager.addOrGetVariable(instruction.getVariable(), jb);
+    if (instruction.getOpCode() == IlOpCode.LDLOC) {
+      Value alias = dotnetBody.variableManager.getLocalAddressAlias(variable);
+      if (alias != null) {
+        return alias;
+      }
+    }
+    return variable;
   }
 }

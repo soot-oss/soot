@@ -34,6 +34,7 @@ import soot.jimple.AssignStmt;
 import soot.jimple.GotoStmt;
 import soot.jimple.Jimple;
 import soot.jimple.ReturnStmt;
+import soot.tagkit.Tag;
 
 /**
  * return stmt - leave a given block
@@ -49,6 +50,7 @@ public class CilLeaveInstruction extends AbstractCilnstruction {
     if (isNop && !instruction.getIsLeavingFunction() && instruction.getTargetLabel() != null) {
       Unit target = Jimple.v().newNopStmt();
       GotoStmt gotoStmt = Jimple.v().newGotoStmt(target);
+      gotoStmt.addTag(new DotnetLeaveTag());
 
       jb.getUnits().add(gotoStmt);
       // goto target will be changed later
@@ -100,5 +102,12 @@ public class CilLeaveInstruction extends AbstractCilnstruction {
   @Override
   public Value jimplifyExpr(Body jb) {
     throw new NoExpressionInstructionException(instruction);
+  }
+
+  public static class DotnetLeaveTag implements Tag {
+    @Override
+    public String getName() {
+      return "DotnetLeave";
+    }
   }
 }

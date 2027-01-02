@@ -25,8 +25,8 @@ package soot.dotnet.instructions;
 import static soot.dotnet.members.method.DotnetBody.inlineCastExpr;
 
 import soot.Body;
+import soot.Local;
 import soot.Value;
-import soot.dotnet.exceptions.NoStatementInstructionException;
 import soot.dotnet.members.method.DotnetBody;
 import soot.dotnet.proto.ProtoIlInstructions;
 import soot.jimple.Jimple;
@@ -42,7 +42,11 @@ public class CilBinaryNumericInstruction extends AbstractCilnstruction {
 
   @Override
   public void jimplify(Body jb) {
-    throw new NoStatementInstructionException(instruction);
+    Value expr = jimplifyExpr(jb);
+    if (expr != null) {
+      Local tmp = createTempVar(jb, expr.getType());
+      jb.getUnits().add(Jimple.v().newAssignStmt(tmp, expr));
+    }
   }
 
   @Override
