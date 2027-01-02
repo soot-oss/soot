@@ -156,7 +156,6 @@ public final class CopyOnWriteFastStack<T> extends FastStack<T> {
     return at(index);
   }
 
-  @Override
   public T getFirst() {
     if (size == 0) {
       throw new NoSuchElementException();
@@ -164,7 +163,6 @@ public final class CopyOnWriteFastStack<T> extends FastStack<T> {
     return first;
   }
 
-  @Override
   public T getLast() {
     if (size == 0) {
       throw new NoSuchElementException();
@@ -293,12 +291,10 @@ public final class CopyOnWriteFastStack<T> extends FastStack<T> {
     size++;
   }
 
-  @Override
   public void addFirst(T element) {
     add(0, element);
   }
 
-  @Override
   public void addLast(T element) {
     add(element);
   }
@@ -339,7 +335,6 @@ public final class CopyOnWriteFastStack<T> extends FastStack<T> {
     return true;
   }
 
-  @Override
   public T removeFirst() {
     if (size == 0) {
       throw new NoSuchElementException();
@@ -347,7 +342,6 @@ public final class CopyOnWriteFastStack<T> extends FastStack<T> {
     return remove(0);
   }
 
-  @Override
   public T removeLast() {
     if (size == 0) {
       throw new NoSuchElementException();

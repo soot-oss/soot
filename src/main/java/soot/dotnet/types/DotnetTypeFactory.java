@@ -176,7 +176,7 @@ public class DotnetTypeFactory {
       return UByteConstant.v(0);
     }
     if (t instanceof BooleanType) {
-      return BooleanConstant.v(0);
+      return BooleanConstant.v(false);
     }
     if (t instanceof UIntType) {
       return UIntConstant.v(0);

@@ -49,6 +49,7 @@ import soot.ShortType;
 import soot.Type;
 import soot.Unit;
 import soot.VoidType;
+import soot.dotnet.types.DotNetBasicTypes;
 import soot.jimple.AssignStmt;
 import soot.jimple.DoubleConstant;
 import soot.jimple.FloatConstant;
@@ -61,6 +62,7 @@ import soot.jimple.ParameterRef;
 import soot.jimple.StringConstant;
 import soot.jimple.ThisRef;
 import soot.jimple.toolkits.scalar.LocalCreation;
+import soot.options.Options;
 
 public class Util {
   /**
@@ -286,15 +288,19 @@ public class Util {
    */
   public static void addExceptionAfterUnit(Body b, String exceptionType, Unit u, String m) {
     LocalCreation lc = Scene.v().createLocalCreation(b.getLocals());
-    Local l = lc.newLocal(RefType.v(exceptionType));
+    RefType exceptionRefType = RefType.v(exceptionType);
+    Local l = lc.newLocal(exceptionRefType);
+    Type messageType = Options.v().src_prec() == Options.src_prec_dotnet
+        ? RefType.v(DotNetBasicTypes.SYSTEM_STRING)
+        : RefType.v("java.lang.String");
 
     List<Unit> newUnits = new ArrayList<Unit>();
-    Unit u1 = Jimple.v().newAssignStmt(l, Jimple.v().newNewExpr(RefType.v(exceptionType)));
+    Unit u1 = Jimple.v().newAssignStmt(l, Jimple.v().newNewExpr(exceptionRefType));
     Unit u2
         = Jimple.v()
             .newInvokeStmt(Jimple.v().newSpecialInvokeExpr(l,
                 Scene.v().makeMethodRef(Scene.v().getSootClass(exceptionType), "<init>",
-                    Collections.singletonList((Type) RefType.v("java.lang.String")), VoidType.v(), false),
+                    Collections.singletonList(messageType), VoidType.v(), false),
                 StringConstant.v(m)));
     Unit u3 = Jimple.v().newThrowStmt(l);
     newUnits.add(u1);

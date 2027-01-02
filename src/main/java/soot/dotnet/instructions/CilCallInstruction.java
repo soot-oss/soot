@@ -209,7 +209,9 @@ public class CilCallInstruction extends AbstractCilnstruction {
         IlInstructionMsg arg = instruction.getArguments(z);
         CilInstruction inst = CilInstructionFactory.fromInstructionMsg(arg, dotnetBody, cilBlock);
         Value argValue = inst.jimplifyExpr(jb);
-        if (arg.getOpCode() == IlOpCode.LDFLDA || arg.getOpCode() == IlOpCode.LDSFLDA) {
+        boolean isFieldAddressArg = arg.getOpCode() == IlOpCode.LDFLDA || arg.getOpCode() == IlOpCode.LDSFLDA
+            || (arg.getOpCode() == IlOpCode.LDLOC && argValue instanceof FieldRef);
+        if (isFieldAddressArg) {
           // by reference a field
           if (!ByReferenceWrapperGenerator.needsWrapper(instruction.getMethod().getParameterList().get(z - startIdx))) {
             throw new IllegalStateException(
